@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Simple C++ network &#8212; pynucastro 3.2.0.post21+g49730a2df documentation</title>
+    <title>Simple C++ network &#8212; pynucastro 3.2.0.post22+g032fb93cd documentation</title>
   
   
   
@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=252b42c7"></script>
+    <script src="_static/documentation_options.js?v=e78d37b3"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -619,6 +619,7 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#screening-derivatives">Screening derivatives</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#test-driver">Test driver</a></li>
 </ul>
             </nav>
@@ -678,6 +679,7 @@ index the rates, and a vector of strings that give the rate names.</p></li>
 use to store information.  It is derived from the AMReX library
 since we reuse some of the <code class="docutils literal notranslate"><span class="pre">AmrexAstroCxxNetwork</span></code> code to create a
 <code class="docutils literal notranslate"><span class="pre">SimpleNetwork</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">autodiff.H</span></code> : dual numbers used to compute screening composition derivatives.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">approximate_rates.H</span></code> : the functions that evaluate <code class="docutils literal notranslate"><span class="pre">AproximateRate</span></code> rates.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">burn_type.H</span></code> : this is a simple struct, <code class="docutils literal notranslate"><span class="pre">burn_t</span></code>, that holds
 thermodynamic data.  An application code can add more members to the
@@ -704,6 +706,23 @@ screening factors.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">tfactors.H</span></code> : a struct that stores the various temperature powers needed
 to compute reaction rates.</p></li>
 </ul>
+<section id="screening-derivatives">
+<h2>Screening derivatives<a class="headerlink" href="#screening-derivatives" title="Link to this heading">#</a></h2>
+<p>With <code class="docutils literal notranslate"><span class="pre">SCREENING</span></code> enabled, evaluating rates into <code class="docutils literal notranslate"><span class="pre">rate_derivs_t</span></code> also
+computes <code class="docutils literal notranslate"><span class="pre">dlog_screen_dYe</span></code> and <code class="docutils literal notranslate"><span class="pre">dlog_screen_dS2</span></code> for each screening pair.
+The independent moments are <span class="math notranslate nohighlight">\(Y_e = \sum_i Z_i Y_i\)</span> and
+<span class="math notranslate nohighlight">\(S_2 = \sum_i Z_i^2 Y_i\)</span>; temperature, density, and the reacting nuclei
+are held fixed.  The Chugunov 2007 prescription depends only on <span class="math notranslate nohighlight">\(Y_e\)</span>, so
+its <span class="math notranslate nohighlight">\(S_2\)</span> partial is zero.  Ordinary <code class="docutils literal notranslate"><span class="pre">rate_t</span></code> evaluations use scalar arithmetic.</p>
+<p><code class="docutils literal notranslate"><span class="pre">screen.H</span></code> provides <code class="docutils literal notranslate"><span class="pre">plasma_state_t&lt;screening_dual_t&gt;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">fill_plasma_state</span></code> to seed these moments.  Calling <code class="docutils literal notranslate"><span class="pre">actual_log_screen</span></code>
+with this state returns a dual number whose <code class="docutils literal notranslate"><span class="pre">value</span></code> is the logarithm of
+the screening enhancement and whose <code class="docutils literal notranslate"><span class="pre">deriv.d1</span></code> and <code class="docutils literal notranslate"><span class="pre">deriv.d2</span></code> are the
+<span class="math notranslate nohighlight">\(Y_e\)</span> and <span class="math notranslate nohighlight">\(S_2\)</span> partials.  <code class="docutils literal notranslate"><span class="pre">actual_screen</span></code> returns the enhancement itself
+and propagates the derivatives through its exponential and clipping.</p>
+<p>These partials are stored for use in constructing composition derivatives;
+the generated Jacobian does not yet include the screening contribution.</p>
+</section>
 <section id="test-driver">
 <h2>Test driver<a class="headerlink" href="#test-driver" title="Link to this heading">#</a></h2>
 <p>A test driver can be built by simply doing:</p>
@@ -776,6 +795,7 @@ pynucastro.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#screening-derivatives">Screening derivatives</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#test-driver">Test driver</a></li>
 </ul>
   </nav></div>

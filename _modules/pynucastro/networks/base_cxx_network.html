@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pynucastro.networks.base_cxx_network &#8212; pynucastro 3.2.0.post21+g49730a2df documentation</title>
+    <title>pynucastro.networks.base_cxx_network &#8212; pynucastro 3.2.0.post22+g032fb93cd documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../_static/documentation_options.js?v=252b42c7"></script>
+    <script src="../../../_static/documentation_options.js?v=e78d37b3"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -638,6 +638,9 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">dtype</span> <span class="o">=</span> <span class="s2">"double"</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">array_namespace</span> <span class="o">=</span> <span class="s2">""</span>
 
+        <span class="c1"># Composition partials stored alongside the screening temperature partial.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">screening_derivatives</span> <span class="o">=</span> <span class="p">()</span>
+
         <span class="c1"># a dictionary of functions to call to handle specific parts</span>
         <span class="c1"># of the C++ template</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">ftags</span> <span class="o">=</span> <span class="p">{}</span>
@@ -1156,6 +1159,8 @@
         <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"#ifdef SCREENING</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">array_namespace</span><span class="si">}</span><span class="s2">Array1D&lt;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">, 1, Rates::NumScreenPairs&gt;  log_screen;</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">array_namespace</span><span class="si">}</span><span class="s2">Array1D&lt;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">, 1, Rates::NumScreenPairs&gt;  dlog_screen_dT;</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">screening_derivatives</span><span class="p">:</span>
+            <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">array_namespace</span><span class="si">}</span><span class="s2">Array1D&lt;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">, 1, Rates::NumScreenPairs&gt;  dlog_screen_d</span><span class="si">{</span><span class="n">variable</span><span class="si">}</span><span class="s2">;</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"#endif</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">array_namespace</span><span class="si">}</span><span class="s2">Array1D&lt;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">, 1, NumSpec&gt;  dweak_ydot_dYe;</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2"> enuc_weak;</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
