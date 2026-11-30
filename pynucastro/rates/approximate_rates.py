@@ -1208,7 +1208,7 @@ class ApproximateRate(Rate):
                 fstring += f"        {dtype} drdT_Ya = rate_eval.dscreened_rates_dT(k_{self.rates['A(Y,a)B'].fname});\n"
                 fstring += f"        {dtype} drdT_Yp = rate_eval.dscreened_rates_dT(k_{self.rates['A(Y,p)X'].fname});\n"
 
-                fstring += "        drate_dT = drdT_Ya + drdT_Yp * r_pa * dd + r_Ya * drdT_pa * dd - r_Yp * r_pa * dd * dd * (drdT_pY + drdT_pa + drdT_pg);\n"
+                fstring += "        drate_dT = drdT_Ya + drdT_Yp * r_pa * dd + r_Yp * drdT_pa * dd - r_Yp * r_pa * dd * dd * (drdT_pY + drdT_pa + drdT_pg);\n"
                 fstring += "    }\n"
             else:
 
