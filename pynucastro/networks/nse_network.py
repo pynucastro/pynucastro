@@ -14,6 +14,9 @@ from pynucastro.networks.rate_collection import RateCollection
 from pynucastro.nucdata import Composition
 from pynucastro.rates import TabularWeakRate, ThermoState
 from pynucastro.screening import NseState, potekhin_1998
+from pynucastro.mpi_utils import mpi_importer
+
+MPI = mpi_importer()
 
 
 class NSETableEntry:
@@ -338,7 +341,7 @@ class NSENetwork(RateCollection):
 
     def generate_table(self, rho_values=None, T_values=None, Ye_values=None,
                        comp_reduction_func=None,
-                       verbose=False, outfile="nse.tbl"):
+                       verbose=False, use_mpi=False, outfile="nse.tbl"):
         """Generate a table of NSE properties.  For every combination
         of density, temperature, and Ye, we solve for the NSE state
         and output composition properties to a file.
@@ -356,6 +359,10 @@ class NSENetwork(RateCollection):
             a new ``Composition`` representing a reduced set of nuclei.
         verbose : bool
             output progress on creating the table as we go along
+        use_mpi : bool
+            Whether to parallelize the solution of each NSE state over 
+            density and electron fraction, using MPI. Pass in ``True``
+            if you will run with mpirun
         outfile : str
             filename for the NSE table output
 
