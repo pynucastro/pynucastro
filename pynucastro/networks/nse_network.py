@@ -380,17 +380,17 @@ class NSENetwork(RateCollection):
         mu_p0 = -3.5
         mu_n0 = -15.0
 
-        # arrays to cache the chemical potentials as mu_p(rho, Ye)
-        mu_p = np.ones((len(rho_values), len(Ye_values)), dtype=np.float64) * mu_p0
-        mu_n = np.ones((len(rho_values), len(Ye_values)), dtype=np.float64) * mu_n0
-
         nse_states = []
         for irho in range(MPI_rank, len(rho_values), MPI_N):
             rho = rho_values[irho]
             for iye in range(len(Ye_values)):
                 ye = Ye_values[iye]
+                
+                mu_p = np.float64(mu_p0)
+                mu_n = np.float64(mu_n0)
                 for T in reversed(T_values):
-                    initial_guess = (mu_p[irho, iye], mu_n[irho, iye])
+
+                    initial_guess = (mu_p, mu_n)
                     try:
                         comp, sol = self.get_comp_nse(rho, T, ye, use_coulomb_corr=True,
                                                       init_guess=initial_guess,
@@ -401,8 +401,8 @@ class NSENetwork(RateCollection):
                                                       init_guess=initial_guess,
                                                       return_sol=True)
 
-                    mu_p[irho, iye] = sol[0]
-                    mu_n[irho, iye] = sol[1]
+                    mu_p = sol[0]
+                    mu_n = sol[1]
 
                     # get the dY/dt for just the weak rates
                     state = ThermoState(rho=rho, T=T, comp=comp)
@@ -418,8 +418,11 @@ class NSENetwork(RateCollection):
                     if verbose:
                         print(nse_states[-1])
 
+        nse_states.sort()
         if use_mpi:
             nse_states = comm.gather(nse_states, root=0)
+            if MPI_rank == 0:
+                nse_states = list(heapq.merge(*nse_states))
 
         if MPI_rank == 0:
             with open(outfile, "w") as of:
@@ -438,7 +441,7 @@ class NSENetwork(RateCollection):
 
                 of.write("\n")
 
-                for entry in sorted(nse_states):
+                for entry in nse_states:
                     of.write(f"{np.log10(entry.rho):15.10f} {np.log10(entry.T):15.10f} {entry.Ye:15.10f} ")
                     of.write(f"{entry.abar:15.10f} {entry.bea:15.10f} {entry.dYedt:15.8g} {entry.dabardt:15.8g} {entry.dbeadt:15.8g} {entry.enu:15.8g} ")
 
