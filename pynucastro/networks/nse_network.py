@@ -5,16 +5,17 @@ statistical equilibrium.
 
 import warnings
 
+import heapq
 import numpy as np
 from scipy.optimize import fsolve
 
 from pynucastro._version import version
 from pynucastro.constants import constants
+from pynucastro.mpi_utils import mpi_importer
 from pynucastro.networks.rate_collection import RateCollection
 from pynucastro.nucdata import Composition
 from pynucastro.rates import TabularWeakRate, ThermoState
 from pynucastro.screening import NseState, potekhin_1998
-from pynucastro.mpi_utils import mpi_importer
 
 MPI = mpi_importer()
 
@@ -360,7 +361,7 @@ class NSENetwork(RateCollection):
         verbose : bool
             output progress on creating the table as we go along
         use_mpi : bool
-            Whether to parallelize the solution of each NSE state over 
+            Whether to parallelize the solution of each NSE state over
             density and electron fraction, using MPI. Pass in ``True``
             if you will run with mpirun
         outfile : str
@@ -396,7 +397,7 @@ class NSENetwork(RateCollection):
             rho = rho_values[irho]
             for iye in range(ye_rank, len(Ye_values), ye_N):
                 ye = Ye_values[iye]
-                
+
                 mu_p = np.float64(mu_p0)
                 mu_n = np.float64(mu_n0)
                 for T in reversed(T_values):
