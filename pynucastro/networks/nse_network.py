@@ -3,9 +3,9 @@ statistical equilibrium.
 
 """
 
+import heapq
 import warnings
 
-import heapq
 import numpy as np
 from scipy.optimize import fsolve
 
