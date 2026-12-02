@@ -375,15 +375,26 @@ class NSENetwork(RateCollection):
         else:
             MPI_N = 1
             MPI_rank = 0
+        rho_rank = MPI_rank
+        rho_N = MPI_N
+        ye_rank = 0
+        ye_N = 1
+        if MPI_N > len(rho_values):
+            rho_rank = MPI_rank % len(rho_values)
+            rho_N = len(rho_values)
+            ye_rank = MPI_rank // len(rho_values)
+            ye_N = MPI_N // len(rho_values)
+            if rho_rank < MPI_N % len(rho_values):
+                ye_N += 1
 
         # initial guess
         mu_p0 = -3.5
         mu_n0 = -15.0
 
         nse_states = []
-        for irho in range(MPI_rank, len(rho_values), MPI_N):
+        for irho in range(rho_rank, len(rho_values), rho_N):
             rho = rho_values[irho]
-            for iye in range(len(Ye_values)):
+            for iye in range(ye_rank, len(Ye_values), ye_N):
                 ye = Ye_values[iye]
                 
                 mu_p = np.float64(mu_p0)
@@ -423,6 +434,7 @@ class NSENetwork(RateCollection):
             nse_states = comm.gather(nse_states, root=0)
             if MPI_rank == 0:
                 nse_states = list(heapq.merge(*nse_states))
+                assert len(nse_states) == len(rho_values) * len(T_values) * len(Ye_values)
 
         if MPI_rank == 0:
             with open(outfile, "w") as of:
