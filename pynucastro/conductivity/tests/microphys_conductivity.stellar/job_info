@@ -1,0 +1,491 @@
+==============================================================================
+ Microphysics Job Information
+==============================================================================
+number of MPI processes: 1
+
+
+==============================================================================
+ Plotfile Information
+==============================================================================
+output date / time: Thu Oct 29 21:02:51 2026
+
+output dir:         /gpfs/projects/CalderGroup/JoshSpace/Microphysics/unit_test/test_conductivity
+
+
+==============================================================================
+ Build Information
+==============================================================================
+build date:    2026-10-29 20:57:05.743165
+build machine: Linux xeonmax 5.14.0-687.46.1.el9_8.x86_64 #1 SMP PREEMPT_DYNAMIC Thu Sep 10 14:23:01 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+build dir:     /gpfs/projects/CalderGroup/JoshSpace/Microphysics/unit_test/test_conductivity
+AMReX dir:     /gpfs/projects/CalderGroup/JoshSpace/amrex
+
+COMP:          gnu
+COMP version:  11.2.0
+
+C++ compiler:  g++
+C++ flags:     -Werror=return-type -g1 -O3 -fno-math-errno -finline-limit=43210 -std=c++20  -pthread   -DAMREX_GPU_MAX_THREADS=0 -DBL_SPACEDIM=3 -DAMREX_SPACEDIM=3 -DBL_FORT_USE_UNDERSCORE -DAMREX_FORT_USE_UNDERSCORE -DBL_Linux -DAMREX_Linux -DNDEBUG -DSTRANG -DNET_LOOP_UNROLL_LEN=4 -DSCREEN_METHOD=SCREEN_METHOD_screen5 -DNEUTRINO_METHOD=NEUTRINO_METHOD_sneut5 -DCONDUCTIVITY -DAUTODIFF_DEVICE_FUNC=AMREX_GPU_HOST_DEVICE -DNAUX_NET=0 -Itmp_build_dir/s/3d.gnu.EXE -I. -I/gpfs/projects/CalderGroup/JoshSpace/amrex/Src/Base -I/gpfs/projects/CalderGroup/JoshSpace/amrex/Src/Base/Parser -I../../util -I../../util/autodiff -I../../util/gcem/include -I. -I../../unit_test -I../../EOS -I../../EOS/helmholtz -I../../networks/aprox19 -I../../EOS -I../../networks -I../../interfaces -I../../conductivity -I../../conductivity/stellar -I../../constants -I../../util/approx_math -Itmp_build_dir/microphysics_sources/3d.gnu.EXE -I/gpfs/projects/CalderGroup/JoshSpace/amrex/Tools/C_scripts 
+
+Fortran comp:  gfortran
+Fortran flags: -g1 -O3 -ffree-line-length-none -fno-range-check -fno-second-underscore -fimplicit-none  
+
+Link flags:    -L. -L/cm/local/apps/gcc/11.2.0/lib/gcc/x86_64-linux-gnu/11.2.0/../../../../lib64/
+Libraries:       -lgfortran -lquadmath
+
+EOS: ../../EOS/helmholtz
+NETWORK: ../../networks/aprox19
+INTEGRATOR: VODE
+
+Microphysics git describe: 26.10-dirty
+AMReX        git describe: 26.10-125-g8ced2a003
+
+
+==============================================================================
+ Species Information
+==============================================================================
+ index                         name              A              Z
+------------------------------------------------------------------------------
+     0                           H1              1              1
+     1                          He3              3              2
+     2                          He4              4              2
+     3                          C12             12              6
+     4                          N14             14              7
+     5                          O16             16              8
+     6                         Ne20             20             10
+     7                         Mg24             24             12
+     8                         Si28             28             14
+     9                          S32             32             16
+    10                         Ar36             36             18
+    11                         Ca40             40             20
+    12                         Ti44             44             22
+    13                         Cr48             48             24
+    14                         Fe52             52             26
+    15                         Fe54             54             26
+    16                         Ni56             56             28
+    17                            n              1              0
+    18                            p              1              1
+
+
+==============================================================================
+ Inputs File Parameters
+==============================================================================
+[*] unit_test.dens_min = 10
+[*] unit_test.dens_max = 5e+09
+    unit_test.temp_min = 1e+06
+[*] unit_test.temp_max = 1e+10
+[*] unit_test.metalicity_max = 0.5
+    eos.use_eos_coulomb = 1
+    eos.eos_input_is_constant = 1
+    eos.eos_ttol = 1e-08
+    eos.eos_dtol = 1e-08
+    eos.prad_limiter_rho_c = -1
+    eos.prad_limiter_delta_rho = -1
+    network.small_x = 1e-30
+    network.use_tables = 0
+    network.use_c12ag_deboer17 = 0
+    unit_test.primary_species_1 = 
+    unit_test.primary_species_2 = 
+    unit_test.primary_species_3 = 
+    unit_test.X1 = 1
+    unit_test.X2 = 0
+    unit_test.X3 = 0
+    unit_test.X4 = 0
+    unit_test.X5 = 0
+    unit_test.X6 = 0
+    unit_test.X7 = 0
+    unit_test.X8 = 0
+    unit_test.X9 = 0
+    unit_test.X10 = 0
+    unit_test.X11 = 0
+    unit_test.X12 = 0
+    unit_test.X13 = 0
+    unit_test.X14 = 0
+    unit_test.X15 = 0
+    unit_test.X16 = 0
+    unit_test.X17 = 0
+    unit_test.X18 = 0
+    unit_test.X19 = 0
+    unit_test.X20 = 0
+    unit_test.X21 = 0
+    unit_test.X22 = 0
+    unit_test.X23 = 0
+    unit_test.X24 = 0
+    unit_test.X25 = 0
+    unit_test.X26 = 0
+    unit_test.X27 = 0
+    unit_test.X28 = 0
+    unit_test.X29 = 0
+    unit_test.X30 = 0
+    unit_test.X31 = 0
+    unit_test.X32 = 0
+    unit_test.X33 = 0
+    unit_test.X34 = 0
+    unit_test.X35 = 0
+    unit_test.X36 = 0
+    unit_test.X37 = 0
+    unit_test.X38 = 0
+    unit_test.X39 = 0
+    unit_test.X40 = 0
+    unit_test.X41 = 0
+    unit_test.X42 = 0
+    unit_test.X43 = 0
+    unit_test.X44 = 0
+    unit_test.X45 = 0
+    unit_test.X46 = 0
+    unit_test.X47 = 0
+    unit_test.X48 = 0
+    unit_test.X49 = 0
+    unit_test.X50 = 0
+    unit_test.X51 = 0
+    unit_test.X52 = 0
+    unit_test.X53 = 0
+    unit_test.X54 = 0
+    unit_test.X55 = 0
+    unit_test.X56 = 0
+    unit_test.X57 = 0
+    unit_test.X58 = 0
+    unit_test.X59 = 0
+    unit_test.X60 = 0
+    unit_test.X61 = 0
+    unit_test.X62 = 0
+    unit_test.X63 = 0
+    unit_test.X64 = 0
+    unit_test.X65 = 0
+    unit_test.X66 = 0
+    unit_test.X67 = 0
+    unit_test.X68 = 0
+    unit_test.X69 = 0
+    unit_test.X70 = 0
+    unit_test.X71 = 0
+    unit_test.X72 = 0
+    unit_test.X73 = 0
+    unit_test.X74 = 0
+    unit_test.X75 = 0
+    unit_test.X76 = 0
+    unit_test.X77 = 0
+    unit_test.X78 = 0
+    unit_test.X79 = 0
+    unit_test.X80 = 0
+    unit_test.X81 = 0
+    unit_test.X82 = 0
+    unit_test.X83 = 0
+    unit_test.X84 = 0
+    unit_test.X85 = 0
+    unit_test.X86 = 0
+    unit_test.X87 = 0
+    unit_test.X88 = 0
+    unit_test.X89 = 0
+    unit_test.X90 = 0
+    unit_test.X91 = 0
+    unit_test.X92 = 0
+    unit_test.X93 = 0
+    unit_test.X94 = 0
+    unit_test.X95 = 0
+    unit_test.X96 = 0
+    unit_test.X97 = 0
+    unit_test.X98 = 0
+    unit_test.X99 = 0
+    unit_test.X100 = 0
+    unit_test.X101 = 0
+    unit_test.X102 = 0
+    unit_test.X103 = 0
+    unit_test.X104 = 0
+    unit_test.X105 = 0
+    unit_test.X106 = 0
+    unit_test.X107 = 0
+    unit_test.X108 = 0
+    unit_test.X109 = 0
+    unit_test.X110 = 0
+    unit_test.X111 = 0
+    unit_test.X112 = 0
+    unit_test.X113 = 0
+    unit_test.X114 = 0
+    unit_test.X115 = 0
+    unit_test.X116 = 0
+    unit_test.X117 = 0
+    unit_test.X118 = 0
+    unit_test.X119 = 0
+    unit_test.X120 = 0
+    unit_test.X121 = 0
+    unit_test.X122 = 0
+    unit_test.X123 = 0
+    unit_test.X124 = 0
+    unit_test.X125 = 0
+    unit_test.X126 = 0
+    unit_test.X127 = 0
+    unit_test.X128 = 0
+    unit_test.X129 = 0
+    unit_test.X130 = 0
+    unit_test.X131 = 0
+    unit_test.X132 = 0
+    unit_test.X133 = 0
+    unit_test.X134 = 0
+    unit_test.X135 = 0
+    unit_test.X136 = 0
+    unit_test.X137 = 0
+    unit_test.X138 = 0
+    unit_test.X139 = 0
+    unit_test.X140 = 0
+    unit_test.X141 = 0
+    unit_test.X142 = 0
+    unit_test.X143 = 0
+    unit_test.X144 = 0
+    unit_test.X145 = 0
+    unit_test.X146 = 0
+    unit_test.X147 = 0
+    unit_test.X148 = 0
+    unit_test.X149 = 0
+    unit_test.X150 = 0
+    unit_test.X151 = 0
+    unit_test.X152 = 0
+    unit_test.X153 = 0
+    unit_test.X154 = 0
+    unit_test.X155 = 0
+    unit_test.X156 = 0
+    unit_test.X157 = 0
+    unit_test.X158 = 0
+    unit_test.X159 = 0
+    unit_test.X160 = 0
+    unit_test.X161 = 0
+    unit_test.X162 = 0
+    unit_test.X163 = 0
+    unit_test.X164 = 0
+    unit_test.X165 = 0
+    unit_test.X166 = 0
+    unit_test.X167 = 0
+    unit_test.X168 = 0
+    unit_test.X169 = 0
+    unit_test.X170 = 0
+    unit_test.X171 = 0
+    unit_test.X172 = 0
+    unit_test.X173 = 0
+    unit_test.X174 = 0
+    unit_test.X175 = 0
+    unit_test.X176 = 0
+    unit_test.X177 = 0
+    unit_test.X178 = 0
+    unit_test.X179 = 0
+    unit_test.X180 = 0
+    unit_test.X181 = 0
+    unit_test.X182 = 0
+    unit_test.X183 = 0
+    unit_test.X184 = 0
+    unit_test.X185 = 0
+    unit_test.X186 = 0
+    unit_test.X187 = 0
+    unit_test.X188 = 0
+    unit_test.X189 = 0
+    unit_test.X190 = 0
+    unit_test.X191 = 0
+    unit_test.X192 = 0
+    unit_test.X193 = 0
+    unit_test.X194 = 0
+    unit_test.X195 = 0
+    unit_test.X196 = 0
+    unit_test.X197 = 0
+    unit_test.X198 = 0
+    unit_test.X199 = 0
+    unit_test.X200 = 0
+    unit_test.X201 = 0
+    unit_test.X202 = 0
+    unit_test.X203 = 0
+    unit_test.X204 = 0
+    unit_test.X205 = 0
+    unit_test.X206 = 0
+    unit_test.X207 = 0
+    unit_test.X208 = 0
+    unit_test.X209 = 0
+    unit_test.X210 = 0
+    unit_test.X211 = 0
+    unit_test.X212 = 0
+    unit_test.X213 = 0
+    unit_test.X214 = 0
+    unit_test.X215 = 0
+    unit_test.X216 = 0
+    unit_test.X217 = 0
+    unit_test.X218 = 0
+    unit_test.X219 = 0
+    unit_test.X220 = 0
+    unit_test.X221 = 0
+    unit_test.X222 = 0
+    unit_test.X223 = 0
+    unit_test.X224 = 0
+    unit_test.X225 = 0
+    unit_test.X226 = 0
+    unit_test.X227 = 0
+    unit_test.X228 = 0
+    unit_test.X229 = 0
+    unit_test.X230 = 0
+    unit_test.X231 = 0
+    unit_test.X232 = 0
+    unit_test.X233 = 0
+    unit_test.X234 = 0
+    unit_test.X235 = 0
+    unit_test.X236 = 0
+    unit_test.X237 = 0
+    unit_test.X238 = 0
+    unit_test.X239 = 0
+    unit_test.X240 = 0
+    unit_test.X241 = 0
+    unit_test.X242 = 0
+    unit_test.X243 = 0
+    unit_test.X244 = 0
+    unit_test.X245 = 0
+    unit_test.X246 = 0
+    unit_test.X247 = 0
+    unit_test.X248 = 0
+    unit_test.X249 = 0
+    unit_test.X250 = 0
+    unit_test.X251 = 0
+    unit_test.X252 = 0
+    unit_test.X253 = 0
+    unit_test.X254 = 0
+    unit_test.X255 = 0
+    unit_test.X256 = 0
+    unit_test.X257 = 0
+    unit_test.X258 = 0
+    unit_test.X259 = 0
+    unit_test.X260 = 0
+    unit_test.X261 = 0
+    unit_test.X262 = 0
+    unit_test.X263 = 0
+    unit_test.X264 = 0
+    unit_test.X265 = 0
+    unit_test.X266 = 0
+    unit_test.X267 = 0
+    unit_test.X268 = 0
+    unit_test.X269 = 0
+    unit_test.X270 = 0
+    unit_test.X271 = 0
+    unit_test.X272 = 0
+    unit_test.X273 = 0
+    unit_test.X274 = 0
+    unit_test.X275 = 0
+    unit_test.X276 = 0
+    unit_test.X277 = 0
+    unit_test.X278 = 0
+    unit_test.X279 = 0
+    unit_test.X280 = 0
+    unit_test.X281 = 0
+    unit_test.X282 = 0
+    unit_test.X283 = 0
+    unit_test.X284 = 0
+    unit_test.X285 = 0
+    unit_test.X286 = 0
+    unit_test.X287 = 0
+    unit_test.X288 = 0
+    unit_test.X289 = 0
+    unit_test.X290 = 0
+    unit_test.X291 = 0
+    unit_test.X292 = 0
+    unit_test.X293 = 0
+    unit_test.X294 = 0
+    unit_test.X295 = 0
+    unit_test.X296 = 0
+    unit_test.X297 = 0
+    unit_test.X298 = 0
+    unit_test.X299 = 0
+    unit_test.X300 = 0
+    unit_test.X301 = 0
+    unit_test.X302 = 0
+    unit_test.X303 = 0
+    unit_test.X304 = 0
+    unit_test.X305 = 0
+    unit_test.X306 = 0
+    unit_test.X307 = 0
+    unit_test.X308 = 0
+    unit_test.X309 = 0
+    unit_test.X310 = 0
+    unit_test.X311 = 0
+    unit_test.X312 = 0
+    unit_test.X313 = 0
+    unit_test.X314 = 0
+    unit_test.X315 = 0
+    unit_test.X316 = 0
+    unit_test.X317 = 0
+    unit_test.X318 = 0
+    unit_test.X319 = 0
+    unit_test.X320 = 0
+    unit_test.X321 = 0
+    unit_test.X322 = 0
+    unit_test.X323 = 0
+    unit_test.X324 = 0
+    unit_test.X325 = 0
+    unit_test.X326 = 0
+    unit_test.X327 = 0
+    unit_test.X328 = 0
+    unit_test.X329 = 0
+    unit_test.X330 = 0
+    unit_test.X331 = 0
+    unit_test.X332 = 0
+    unit_test.X333 = 0
+    unit_test.X334 = 0
+    unit_test.X335 = 0
+    unit_test.X336 = 0
+    unit_test.X337 = 0
+    unit_test.X338 = 0
+    unit_test.X339 = 0
+    unit_test.X340 = 0
+    unit_test.X341 = 0
+    unit_test.X342 = 0
+    unit_test.X343 = 0
+    unit_test.X344 = 0
+    unit_test.X345 = 0
+    unit_test.X346 = 0
+    unit_test.X347 = 0
+    unit_test.X348 = 0
+    unit_test.X349 = 0
+    unit_test.X350 = 0
+    unit_test.X351 = 0
+    unit_test.X352 = 0
+    unit_test.X353 = 0
+    unit_test.X354 = 0
+    unit_test.X355 = 0
+    unit_test.X356 = 0
+    unit_test.X357 = 0
+    unit_test.X358 = 0
+    unit_test.X359 = 0
+    unit_test.X360 = 0
+    unit_test.X361 = 0
+    unit_test.X362 = 0
+    unit_test.X363 = 0
+    unit_test.X364 = 0
+    unit_test.X365 = 0
+    unit_test.X366 = 0
+    unit_test.X367 = 0
+    unit_test.X368 = 0
+    unit_test.X369 = 0
+    unit_test.X370 = 0
+    unit_test.X371 = 0
+    unit_test.X372 = 0
+    unit_test.X373 = 0
+    unit_test.X374 = 0
+    unit_test.X375 = 0
+    unit_test.X376 = 0
+    unit_test.X377 = 0
+    unit_test.X378 = 0
+    unit_test.X379 = 0
+    unit_test.X380 = 0
+    unit_test.X381 = 0
+    unit_test.X382 = 0
+    unit_test.X383 = 0
+    unit_test.X384 = 0
+    unit_test.X385 = 0
+    unit_test.X386 = 0
+    unit_test.X387 = 0
+    unit_test.X388 = 0
+    unit_test.X389 = 0
+    unit_test.X390 = 0
+    unit_test.X391 = 0
+    unit_test.X392 = 0
+    unit_test.X393 = 0
+    unit_test.X394 = 0
+    unit_test.X395 = 0
+    unit_test.X396 = 0
+    unit_test.X397 = 0
+    unit_test.X398 = 0
+    unit_test.X399 = 0
+    unit_test.X400 = 0
+    unit_test.uniform_xn = 0
+    unit_test.small_temp = 100000
+[*] unit_test.small_dens = 0.0001

@@ -1,0 +1,48 @@
+HyperCLaw-V1.1
+29
+density
+temperature
+specific_enthalpy
+specific_energy
+pressure
+specific_entropy
+electron-positron pressure
+electron-positron number density
+electron degeneracy parameter
+conductivity
+X_hydrogen-1
+X_helium-3
+X_helium-4
+X_carbon-12
+X_nitrogen-14
+X_oxygen-16
+X_neon-20
+X_magnesium-24
+X_silicon-28
+X_sulfur-32
+X_argon-36
+X_calcium-40
+X_titanium-44
+X_chromium-48
+X_iron-52
+X_iron-54
+X_nickel-56
+X_neutron
+X_proton
+3
+0
+0
+0 0 0 
+1 1 1 
+
+((0,0,0) (15,15,15) (0,0,0)) 
+0 
+0.0625 0.0625 0.0625 
+0
+0
+0 1 0
+0
+0 1
+0 1
+0 1
+Level_0/Cell
