@@ -1,6 +1,7 @@
 # Ported from Microphysics by Josh Martin 2026
 
 import numpy as np
+from pynucastro.constants import constants
 
 class Conductivity:
     @staticmethod
@@ -28,16 +29,10 @@ class Conductivity:
         # weid = (pi*kerg)**2/(3*me)
         # iec  = 4*e**4*me/(3*pi*hbar**3)
         # xec  = hbar/kerg*e*sqrt(4*pi/me)
-
-        sigma_SB = 5.670374419184432e-5  # erg/s/cm^2/K^4
-        c_light  = 29979245800.0 # cm/s
-        n_A = 6.02214076e23 # mol^-1
-        
-        a_rad = 4*sigma_SB/c_light # erg cm^-3 K^-4
         
         zbound = 0.1e0
         t7peek = 1.0e20
-        k2c    = 4.0/3.0*a_rad*c_light
+        k2c    = 4.0/3.0*constants.a*constants.c_light
         meff   = 1.194648642401440e-10
         weid   = 6.884326138694269e-5
         iec    = 1.754582332329132e16
@@ -185,7 +180,7 @@ class Conductivity:
 
         # from iben apj 196 525 1975 for non-degenerate regimes
         if (dlog10 < drelim):
-            zdel = xne/(n_A*t6*np.sqrt(t6))
+            zdel = xne/(constants.N_A*t6*np.sqrt(t6))
             zdell10 = np.log10(zdel)
             eta0 = np.exp(-1.20322 + (2.0/3.0)*np.log(zdel))
             eta02 = eta0 * eta0
@@ -220,7 +215,7 @@ class Conductivity:
             else:
                 dnefac = 1.5/eta0 * (1.0 - 0.8225/eta02)
 
-            wpar2 = 9.24735e-3 * zdel * (rho * n_A * (w[3]+w[4]+w[5])/xne + dnefac)/(np.sqrt(t6)*pefac)
+            wpar2 = 9.24735e-3 * zdel * (rho * constants.N_A * (w[3]+w[4]+w[5])/xne + dnefac)/(np.sqrt(t6)*pefac)
             walf = 0.5 * np.log(wpar2)
             walf10 = 0.5 * np.log10(wpar2)
 
