@@ -1,4 +1,4 @@
-"""Extract the (A,Z, tau) tuples from `nubase_4.mas20.txt`, where:
+"""Extract the (A, Z, tau) tuples from a NUBASE table, where:
 
 :var A: is the atomic weight measured in atomic mass units.
 :var Z: is the atomic number.
@@ -10,7 +10,7 @@ import argparse
 
 parser = argparse.ArgumentParser()
 parser.add_argument('input', type=str, help='Name of the input table')
-parser.add_argument('-o', '--output', type=str, default='halflife2020', help='Name of the formatted mass excess table')
+parser.add_argument('-o', '--output', type=str, default='halflife2020', help='Name of the formatted half-life table')
 
 seconds_per_year = 31556926
 
@@ -40,9 +40,6 @@ args = parser.parse_args()
 
 finput = open(args.input)
 
-for _ in range(25):
-    finput.readline()
-
 fout = open(args.output+'.txt', 'w')
 fout.write(f'# Halflife evaluation table: {args.output} \n')
 fout.write('#\n')
@@ -51,6 +48,8 @@ fout.write('#\n')
 fout.write('==A== {:18s} ==Z== {:10s} ======tau===== \n'.format(' ', ' '))
 
 for line in finput:
+    if line.startswith('#') or not line.strip():
+        continue
 
     # skip isomers
     isomer_string = line[7]
@@ -72,7 +71,7 @@ for line in finput:
     print(tau, tau_unit)
     if tau == "stbl":
         tau = "stable"
-    elif tau_unit in units:
+    elif tau.strip() and tau_unit in units:
         tau = float(tau) * units[tau_unit]
     else:
         continue
