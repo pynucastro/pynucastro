@@ -116,7 +116,7 @@ class TestNucleus:
         assert self.n.dm == approx(8.0713181)
         assert self.o16.dm == approx(-4.7370021)
         assert self.c12.dm == 0.0
-        assert self.u238.dm == approx(47.3077)
+        assert self.u238.dm == approx(47.30837)
 
     def test_mass(self):
 
