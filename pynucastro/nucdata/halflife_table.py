@@ -5,7 +5,7 @@ from pathlib import Path
 
 class HalfLifeTable:
     """Read the table of halflives (in seconds) extracted from the
-    Nubase compilation in halflife2020.txt
+    Nubase compilation in halflife2026.txt
 
     """
 
@@ -17,7 +17,7 @@ class HalfLifeTable:
             self.filename = Path(filename)
         else:
             nucdata_dir = Path(__file__).parent
-            datafile_name = 'halflife2020.txt'
+            datafile_name = 'halflife2026.txt'
             self.filename = nucdata_dir/'AtomicMassEvaluation'/datafile_name
 
         self._read_table()

@@ -68,7 +68,6 @@ for line in finput:
 
     tau_unit = line[78:80].strip()
 
-    print(tau, tau_unit)
     if tau == "stbl":
         tau = "stable"
     elif tau.strip() and tau_unit in units:
