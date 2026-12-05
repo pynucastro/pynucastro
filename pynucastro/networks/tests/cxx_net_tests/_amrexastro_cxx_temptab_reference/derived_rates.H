@@ -46,9 +46,9 @@ namespace derived_rates {
                                                    O16_p_to_F17_iliadis_data::log_rate);
 
         // Apply Equilibrium Ratio
-        constexpr amrex::Real Q_kBGK = -0.6002689639985703 * 1.0e-9_rt / C::k_MeV;
+        constexpr amrex::Real Q_kBGK = -0.6002686880024279 * 1.0e-9_rt / C::k_MeV;
         amrex::Real Q_kBT = Q_kBGK * tfactors.T9i;
-        _rate += 21.841444037879352 + Q_kBT + net_log_pf;
+        _rate += 21.84144404134774 + Q_kBT + net_log_pf;
         _rate += 1.5 * tfactors.lnT9;
 
         // avoid underflows by zeroing rates in [0.0, 1.e-100]
