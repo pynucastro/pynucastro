@@ -77,7 +77,7 @@ class AmrexAstroCxxNetwork(BaseCxxNetwork):
                 of.write(f"{self.indent*n_indent}if constexpr (spec == {nuc.cindex()}) {{\n")
             else:
                 of.write(f"{self.indent*n_indent}else if constexpr (spec == {nuc.cindex()}) {{\n")
-            of.write(f"{self.indent*(n_indent+1)}return {nuc.A_nuc * constants.m_u_C18}_rt;\n")
+            of.write(f"{self.indent*(n_indent+1)}return {nuc.A_nuc * constants.m_u_C22}_rt;\n")
             of.write(f"{self.indent*(n_indent)}}}\n")
 
     def _cxxify(self, s):
