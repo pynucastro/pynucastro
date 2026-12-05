@@ -82,14 +82,9 @@ MeV2erg = (physical_constants.eV * physical_constants.mega) / physical_constants
 #: atomic mass unit in MeV from CODATA 2022
 m_u_MeV_C22 = 931.49410372
 
-#: neutron mass in MeV from CODATA 2022
-m_n_MeV_C22 = 939.56542194
-
 #: atomic mass unit in g from CODATA 2022
 m_u_C22 = 1.66053906892e-27 * physical_constants.kilo
 
-#: neutron mass in g from CODATA 2022
-m_n_C22 = 1.67492750056e-27 * physical_constants.kilo
 
 # astronomical quantities
 
