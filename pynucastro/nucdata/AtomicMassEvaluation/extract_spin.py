@@ -1,13 +1,4 @@
-"""Extract the spin data for each ground state (gs) nuclei,
-characterized by the pair (A, Z), from nubase_3.mas20.txt, published
-in:
-
-Kondev, F. G., Wang, M., Huang, W. J., Naimi, S., & Audi, G.
-Chinese Physics C, 45(3), 030001. (2021) doi:10.1088/1674-1137/abddae
-
-located in Table I.
-
-"""
+"""Extract ground-state spin data from a NUBASE table."""
 
 import argparse
 
@@ -55,16 +46,12 @@ def num_states(spin_str_element):
 
 
 parser = argparse.ArgumentParser()
-parser.add_argument('table', type=str, help='Name of the input spin stable')
+parser.add_argument('table', type=str, help='Name of the input table')
 parser.add_argument('-o', '--output', type=str, default='spins2020', help='Pynucastro Formatted Table')
 
 args = parser.parse_args()
 
 finput = open(args.table, 'r')
-
-# First, we need to get rid of the first 25 lines.
-for _ in range(25):
-    finput.readline()
 
 fout = open(args.output+'.txt', 'w')
 
@@ -77,6 +64,9 @@ fout.write('#==A=='+' '*22+'==Z=='+' '*18+'==Spin=='+' '*18+'==Number=of=States=
 
 # For each consecutive line, we extract:
 for line in finput:
+    if line.startswith('#') or not line.strip():
+        continue
+
     A_string = line[0:3]                               # The string that contains A
     Z_string = line[4:7]                               # The string that contains Z
     i_str = line[7]                                    # The string that defines gs
@@ -130,8 +120,8 @@ for line in finput:
     spin_str = spin_str.strip().split()
 
     if i == 0:
-        # We eliminate lines that may contain more than one spin value in the gs
-        if len(spin_str) > 1:
+        # A ground state must have a single spin value to be tabulated.
+        if len(spin_str) != 1:
             continue
 
         output_str = '{0:5}'.format(A)

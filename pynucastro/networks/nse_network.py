@@ -139,7 +139,7 @@ class NSENetwork(RateCollection):
             return u_c
 
         u_c = {}
-        n_e = state.ye * state.dens / constants.m_u_C18
+        n_e = state.ye * state.dens / constants.m_u_C22
         A_1 = -0.9052
         A_2 = 0.6322
         A_3 = -0.5 * np.sqrt(3.0) - A_1 / np.sqrt(A_2)
@@ -210,7 +210,7 @@ class NSENetwork(RateCollection):
             nse_exponent += (nuc.Z * u[0] + nuc.N * u[1] - u_c[nuc] + nuc.nucbind * nuc.A) / (constants.k_MeV * state.temp)
             nse_exponent = min(500.0, nse_exponent)
 
-            Xs[nuc] = (nuc.A_nuc * constants.m_u_C18)**2.5 * nuc.spin_states / state.dens * \
+            Xs[nuc] = (nuc.A_nuc * constants.m_u_C22)**2.5 * nuc.spin_states / state.dens * \
                 (constants.k * state.temp / (2.0 * np.pi * constants.hbar**2))**1.5 * np.exp(nse_exponent)
 
         return Xs

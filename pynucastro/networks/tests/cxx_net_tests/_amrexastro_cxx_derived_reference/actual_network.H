@@ -39,16 +39,16 @@ namespace network
             return 0.0_rt;
         }
         else if constexpr (spec == He4) {
-            return 28.295662457999697_rt;
+            return 28.295662244999676_rt;
         }
         else if constexpr (spec == Fe52) {
-            return 447.6996182639923_rt;
+            return 447.6996418779963_rt;
         }
         else if constexpr (spec == Co55) {
-            return 476.82912552799826_rt;
+            return 476.8285294009983_rt;
         }
         else if constexpr (spec == Ni56) {
-            return 483.9956965919919_rt;
+            return 483.995200483987_rt;
         }
 
 
@@ -66,19 +66,19 @@ namespace network
         // Set the mass of the element
 
         if constexpr (spec == H1) {
-            return 1.6735328377636005e-24_rt;
+            return 1.673532840117491e-24_rt;
         }
         else if constexpr (spec == He4) {
-            return 6.646479071584587e-24_rt;
+            return 6.646479081739881e-24_rt;
         }
         else if constexpr (spec == Fe52) {
-            return 8.626187166893794e-23_rt;
+            return 8.626187175392459e-23_rt;
         }
         else if constexpr (spec == Co55) {
-            return 9.123333143937473e-23_rt;
+            return 9.123333263657174e-23_rt;
         }
         else if constexpr (spec == Ni56) {
-            return 9.289408870379396e-23_rt;
+            return 9.289408972504477e-23_rt;
         }
 
 

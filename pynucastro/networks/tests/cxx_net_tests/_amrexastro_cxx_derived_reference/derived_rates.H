@@ -44,13 +44,13 @@ namespace derived_rates {
         amrex::Real set_rate{0.0};
 
         // ReacLib set derived from ths8r
-        ln_set_rate =  91.62430485073777 + -92.84097094326391 * tfactors.T9i + -91.6819 * tfactors.T913i + -9.51885 * tfactors.T913
+        ln_set_rate =  91.62430482953633 + -92.83494229173634 * tfactors.T9i + -91.6819 * tfactors.T913i + -9.51885 * tfactors.T913
                              + -0.533014 * tfactors.T9 + 0.0892607 * tfactors.T953 + 0.833333 * tfactors.lnT9;
 
         ln_set_rate += net_log_pf;
 
         if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            dln_set_rate_dT9 =  92.84097094326391 * tfactors.T9i * tfactors.T9i + -(1.0/3.0) * -91.6819 * tfactors.T943i + (1.0/3.0) * -9.51885 * tfactors.T923i
+            dln_set_rate_dT9 =  92.83494229173634 * tfactors.T9i * tfactors.T9i + -(1.0/3.0) * -91.6819 * tfactors.T943i + (1.0/3.0) * -9.51885 * tfactors.T923i
                                       + -0.533014 + (5.0/3.0) * 0.0892607 * tfactors.T923 + 0.833333 * tfactors.T9i;
 
             dln_set_rate_dT9 += net_dlog_pf_dT9;
@@ -105,13 +105,13 @@ namespace derived_rates {
         amrex::Real set_rate{0.0};
 
         // ReacLib set derived from ths8r
-        ln_set_rate =  63.15120404192561 + -83.16460378149378 * tfactors.T9i + -38.1053 * tfactors.T913i + -0.210947 * tfactors.T913
+        ln_set_rate =  63.15120405076359 + -83.16576445382479 * tfactors.T9i + -38.1053 * tfactors.T913i + -0.210947 * tfactors.T913
                              + -2.68377 * tfactors.T9 + 0.355814 * tfactors.T953 + 0.833333 * tfactors.lnT9;
 
         ln_set_rate += net_log_pf;
 
         if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            dln_set_rate_dT9 =  83.16460378149378 * tfactors.T9i * tfactors.T9i + -(1.0/3.0) * -38.1053 * tfactors.T943i + (1.0/3.0) * -0.210947 * tfactors.T923i
+            dln_set_rate_dT9 =  83.16576445382479 * tfactors.T9i * tfactors.T9i + -(1.0/3.0) * -38.1053 * tfactors.T943i + (1.0/3.0) * -0.210947 * tfactors.T923i
                                       + -2.68377 + (5.0/3.0) * 0.355814 * tfactors.T923 + 0.833333 * tfactors.T9i;
 
             dln_set_rate_dT9 += net_dlog_pf_dT9;
@@ -172,14 +172,14 @@ namespace derived_rates {
         amrex::Real set_rate{0.0};
 
         // ReacLib set derived from ths8r
-        ln_set_rate =  61.42570080881217 + -9.676367161770125 * tfactors.T9i + -91.6819 * tfactors.T913i + -0.329235 * tfactors.T913
+        ln_set_rate =  61.42570077877275 + -9.66917783791155 * tfactors.T9i + -91.6819 * tfactors.T913i + -0.329235 * tfactors.T913
                              + -0.780924 * tfactors.T9 + 0.0425179 * tfactors.T953 + -0.666667 * tfactors.lnT9;
 
         ln_set_rate += net_log_pf;
         ln_set_rate += log_scor;
 
         if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            dln_set_rate_dT9 =  9.676367161770125 * tfactors.T9i * tfactors.T9i + -(1.0/3.0) * -91.6819 * tfactors.T943i + (1.0/3.0) * -0.329235 * tfactors.T923i
+            dln_set_rate_dT9 =  9.66917783791155 * tfactors.T9i * tfactors.T9i + -(1.0/3.0) * -91.6819 * tfactors.T943i + (1.0/3.0) * -0.329235 * tfactors.T923i
                                       + -0.780924 + (5.0/3.0) * 0.0425179 * tfactors.T923 + -0.666667 * tfactors.T9i;
 
             dln_set_rate_dT9 += net_dlog_pf_dT9;
