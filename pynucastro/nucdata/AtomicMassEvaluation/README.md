@@ -14,7 +14,8 @@ for consistency.
 ## Scripts
 
 * `extract_spin.py` : this extracts ground-state spins from the NUBASE
-  2020 and 2026 tables. It includes entries with a single spin value.
+  2020 and 2026 tables. It includes entries with a single spin value
+  and a mass excess, including estimated masses.
   The default output is `spins2020.txt`. For the 2026 table, use `-o spins2026`.
 
 * `extract_mass_excess.py` : this extracts the mass excess from the

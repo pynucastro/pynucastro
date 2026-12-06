@@ -67,6 +67,10 @@ for line in finput:
     if line.startswith('#') or not line.strip():
         continue
 
+    # Use the same mass excess field as extract_mass_excess.py.
+    if not line[18:31].strip():
+        continue
+
     A_string = line[0:3]                               # The string that contains A
     Z_string = line[4:7]                               # The string that contains Z
     i_str = line[7]                                    # The string that defines gs
