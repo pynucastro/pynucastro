@@ -24,7 +24,7 @@ class SpinTable:
             self.datafile = Path(datafile)
         else:
             nucdata_dir = Path(__file__).parent
-            datafile_name = 'spins2020.txt'
+            datafile_name = 'spins2026.txt'
             self.datafile = nucdata_dir/'AtomicMassEvaluation'/datafile_name
 
         self._read_table()

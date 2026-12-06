@@ -1,4 +1,4 @@
-"""Extract the (A,Z, dm) tuples from `nubase_4.mas20.txt`, where:
+"""Extract the (A, Z, dm) tuples from a NUBASE table, where:
 
 :var A: is the atomic weight measured in atomic mass units.
 :var Z: is the atomic number.
@@ -19,9 +19,6 @@ args = parser.parse_args()
 
 finput = open(args.input)
 
-for _ in range(25):
-    finput.readline()
-
 fout = open(args.output+'.txt', 'w')
 fout.write(f'# Mass difference evaluation table: {args.output} \n')
 fout.write('# only ground states are tabulated \n')
@@ -30,6 +27,8 @@ fout.write('#\n')
 fout.write('==A== {:18s} ==Z== {:10s} ======dm===== \n'.format(' ', ' '))
 
 for line in finput:
+    if line.startswith('#') or not line.strip():
+        continue
 
     isomer_string = line[7]
     isomer = int(isomer_string)
@@ -39,13 +38,15 @@ for line in finput:
 
     A_string = line[0:3].strip()
     Z_string = line[4:7].strip()
-    dm_string = line[18:31].strip().strip('#')
+    dm_field = line[18:31].strip()
+    if not dm_field:
+        continue
 
     A = int(A_string)
     Z = int(Z_string)
 
     #dm is measured in keV, but we want MeV
-    dm = float(dm_string)/1.0e3
+    dm = float(dm_field.rstrip('#'))/1.0e3
     fout.write(f'{A:3d} {" ":20s} {Z:3d} {" ":10s} {dm:20.15} \n')
 
 finput.close()

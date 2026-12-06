@@ -92,7 +92,7 @@ def Fe52_to_p_Mn51_derived(rate_eval, tf):
     rate = 0.0
 
     # ths8r
-    ln_set_rate =  61.74743132228039 + -85.61663846070292*tf.T9i + -36.1825*tf.T913i + 0.873042*tf.T913 \\
+    ln_set_rate =  61.747431326830096 + -85.61687077145397*tf.T9i + -36.1825*tf.T913i + 0.873042*tf.T913 \\
                          + -2.89731*tf.T9 + 0.364394*tf.T953 + 0.833333*tf.lnT9
 
     ln_set_rate += net_log_pf
@@ -151,21 +151,21 @@ def Ne20_to_1p5He4_N14_derived(rate_eval, tf):
     rate = 0.0
 
     # il10r
-    ln_set_rate =  39.558271587333145 + -168.12237220574448*tf.T9i + -5.6227*tf.T913i
+    ln_set_rate =  39.558271591943424 + -168.12244960208645*tf.T9i + -5.6227*tf.T913i
 
     ln_set_rate += net_log_pf
     set_rate = np.exp(ln_set_rate)
     rate += set_rate
 
     # il10r
-    ln_set_rate =  25.855609587333145 + -162.31711220574448*tf.T9i
+    ln_set_rate =  25.855609591943427 + -162.31718960208644*tf.T9i
 
     ln_set_rate += net_log_pf
     set_rate = np.exp(ln_set_rate)
     rate += set_rate
 
     # il10n
-    ln_set_rate =  47.192671587333145 + -157.1567722057445*tf.T9i + -36.2504*tf.T913i \\
+    ln_set_rate =  47.19267159194342 + -157.15684960208645*tf.T9i + -36.2504*tf.T913i \\
                          + -5.0*tf.T953 + 0.833333*tf.lnT9
 
     ln_set_rate += net_log_pf

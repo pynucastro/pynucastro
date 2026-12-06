@@ -25,10 +25,10 @@ class TestAME:
         assert c11.nucbind == approx(6.676456080363675)
 
         v40 = Nucleus("v40")
-        assert v40.nucbind == approx(7.309718554299979)
+        assert v40.nucbind == approx(7.343468552899867)
 
         pt168 = Nucleus("pt168")
-        assert pt168.nucbind == approx(7.77362126185714)
+        assert pt168.nucbind == approx(7.7724307789522715)
 
         c40 = Nucleus("c40")
         assert c40.nucbind is None

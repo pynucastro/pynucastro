@@ -6,13 +6,13 @@ from pathlib import Path
 class MassTable:
     """Store the nuclear masses as a dictionary mapping nuclides to
     their mass excess (A_nuc - A measured) in MeV from the table
-    mass_excess2020.txt.
+    mass_excess2026.txt.
 
     Parameters
     ----------
     filename : str, pathlib.Path
         The name of the file containing nuclei and mass excesses
-        (mass_excess2020.txt is used by default).
+        (mass_excess2026.txt is used by default).
 
     """
 
@@ -24,7 +24,7 @@ class MassTable:
             self.filename = Path(filename)
         else:
             nucdata_dir = Path(__file__).parent
-            datafile_name = 'mass_excess2020.txt'
+            datafile_name = 'mass_excess2026.txt'
             self.filename = nucdata_dir/'AtomicMassEvaluation'/datafile_name
 
         self._read_table()

@@ -575,7 +575,7 @@ class Rate:
             c = self.product_count(n)
             self.Q += -c * n.A_nuc
 
-        self.Q *= constants.m_u_MeV_C18
+        self.Q *= constants.m_u_MeV_C22
 
     def _set_print_representation(self):
         """Compose the string representations of this Rate.  This

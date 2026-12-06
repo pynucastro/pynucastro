@@ -1,5 +1,5 @@
-Initializing AMReX (26.09-11-gae079342654b)...
-AMReX (26.09-11-gae079342654b) initialized
+Initializing AMReX (26.11-57-g0e6a903f8036)...
+AMReX (26.11-57-g0e6a903f8036) initialized
 starting the single zone burn...
 Maximum Time (s): 0.01
 State Density (g/cm^3): 100000000
@@ -29,37 +29,37 @@ RHS at t = 0
    S32 1323519.174
 ------------------------------------
 successful? 1
- - Hnuc = 4.397923993e+19
- - added e = 4.397923993e+17
- - final T = 6656299021
+ - Hnuc = 4.397913507e+19
+ - added e = 4.397913507e+17
+ - final T = 6656293637
 ------------------------------------
 e initial = 5.995956082e+17
-e final =   1.039388008e+18
+e final =   1.039386959e+18
 ------------------------------------
 new mass fractions: 
-H1 0.00930704898
-He4 3.598624891e-13
-O16 6.943241327e-07
-O20 0.009997687151
-F20 0.009996314385
-Ne20 1.02787534e-13
-Mg24 1.168433215e-06
-Al27 1.54248815e-18
-Si28 0.326205294
-P31 8.174121329e-14
-S32 0.6444917927
+H1 0.009307048978
+He4 3.59898226e-13
+O16 6.945031449e-07
+O20 0.009997687146
+F20 0.00999631436
+Ne20 1.027886772e-13
+Mg24 1.39545878e-06
+Al27 1.84237119e-18
+Si28 0.3262269731
+P31 8.17545584e-14
+S32 0.6444698864
 ------------------------------------
 species creation rates: 
-omegadot(H1): -0.06929510196
+omegadot(H1): -0.06929510223
 omegadot(He4): -3
-omegadot(O16): -49.99993057
-omegadot(O20): -0.0002312849381
-omegadot(F20): -0.0003685615293
+omegadot(O16): -49.99993055
+omegadot(O20): -0.0002312853547
+omegadot(F20): -0.0003685639786
 omegadot(Ne20): -30
-omegadot(Mg24): -9.999883157
+omegadot(Mg24): -9.999860454
 omegadot(Al27): -1
-omegadot(Si28): 31.6205294
+omegadot(Si28): 31.62269731
 omegadot(P31): -1
-omegadot(S32): 63.44917927
-number of steps taken: 635
-AMReX (26.09-11-gae079342654b) finalized
+omegadot(S32): 63.44698864
+number of steps taken: 619
+AMReX (26.11-57-g0e6a903f8036) finalized

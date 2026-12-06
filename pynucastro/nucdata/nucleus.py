@@ -28,8 +28,9 @@ _NUCLEUS_MASS_SYMBOL_RE = re.compile(r"^(\d*)([a-zA-Z]*)$")
 # this matches something like "ni56-58,60"
 _NUCLEUS_RANGE_RE = re.compile(r"([A-Za-z]+)(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*)")
 
-# Note: for Nubase 2020, we need to use the CODATA 18 constants
-_mass_H = _mass_table.get_mass_diff(a=1, z=1) + constants.m_u_MeV_C18
+# Note: for Nubase 2026, we need to use the CODATA 22 constants
+_mass_H = _mass_table.get_mass_diff(a=1, z=1) + constants.m_u_MeV_C22
+_mass_n = _mass_table.get_mass_diff(a=1, z=0) + constants.m_u_MeV_C22
 
 
 class UnsupportedNucleus(Exception):
@@ -200,9 +201,9 @@ class Nucleus:
         # nuclear mass
         try:
             self.dm = _mass_table.get_mass_diff(a=self.A, z=self.Z)
-            self.A_nuc = float(self.A) + self.dm / constants.m_u_MeV_C18
-            self.mass = self.A * constants.m_u_MeV_C18 + self.dm
-            B = (self.Z * _mass_H + self.N * constants.m_n_MeV_C18) - self.mass
+            self.A_nuc = float(self.A) + self.dm / constants.m_u_MeV_C22
+            self.mass = self.A * constants.m_u_MeV_C22 + self.dm
+            B = (self.Z * _mass_H + self.N * _mass_n) - self.mass
             self.nucbind = B / self.A
 
         except NotImplementedError:

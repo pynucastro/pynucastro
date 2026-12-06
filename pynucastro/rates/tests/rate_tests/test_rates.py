@@ -350,7 +350,7 @@ class TestDerivedRate:
 
         with pytest.warns(UserWarning, match="C12 partition function is not supported by tables"):
             rval = c12_ga_a_a_derived.eval(T=2.0e9)
-        assert rval == approx(2.9138256017033057e-07)
+        assert rval == approx(2.9138007213242365e-07)
 
     def test_iliadis_o16_pg_f17_derived(self):
         o16pgf17 = IliadisO16pgF17()
@@ -358,7 +358,7 @@ class TestDerivedRate:
                                              use_unreliable_spins=False)
 
         rval = f17gpo16_derived.eval(T=2.0e9)
-        assert rval == approx(20489931419.399235)
+        assert rval == approx(20489964303.091724)
 
 
 class TestWeakRates:

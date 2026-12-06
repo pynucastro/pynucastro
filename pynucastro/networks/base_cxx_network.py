@@ -359,7 +359,7 @@ class BaseCxxNetwork(ABC, RateCollection):
 
     def _mion(self, n_indent, of):
         for nuc in self.unique_nuclei:
-            of.write(f'{self.indent*n_indent}{nuc.A_nuc * constants.m_u_C18}_rt,  // {nuc!s}\n')
+            of.write(f'{self.indent*n_indent}{nuc.A_nuc * constants.m_u_C22}_rt,  // {nuc!s}\n')
 
     def _table_num(self, n_indent, of):
         of.write(f'{self.indent*n_indent}constexpr int num_tables = {len(self.tabular_rates)};\n')

@@ -79,7 +79,7 @@ def test_state_derivatives():
     # the plasma state with respect to Y_e and S_2
     expected = {"zbar": (1 / ytot, 0.0),
                 "z2bar": (0.0, 1 / ytot),
-                "n_e": (dens / constants.m_u_C18, 0.0),
+                "n_e": (dens / constants.m_u_C22, 0.0),
                 "aa": (ordinary.aa / (3 * ye), 0.0),
                 "gamma_e_fac": (ordinary.gamma_e_fac / (3 * ye), 0.0),
                 "qlam0z": (ordinary.qlam0z / (2 * (ye + s2)),) * 2}

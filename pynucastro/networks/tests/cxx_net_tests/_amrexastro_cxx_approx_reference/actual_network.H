@@ -36,16 +36,16 @@ namespace network
         // Set the binding energy of the element
 
         if constexpr (spec == He4) {
-            return 28.295662457999697_rt;
+            return 28.295661946999644_rt;
         }
         else if constexpr (spec == Mg24) {
-            return 198.2570479679962_rt;
+            return 198.2570478480011_rt;
         }
         else if constexpr (spec == Si28) {
-            return 236.53684539599638_rt;
+            return 236.5368454499985_rt;
         }
         else if constexpr (spec == S32) {
-            return 271.78016372399725_rt;
+            return 271.78016384199873_rt;
         }
 
 
@@ -63,16 +63,16 @@ namespace network
         // Set the mass of the element
 
         if constexpr (spec == He4) {
-            return 6.646479071584587e-24_rt;
+            return 6.646479081739881e-24_rt;
         }
         else if constexpr (spec == Mg24) {
-            return 3.9828098739467446e-23_rt;
+            return 3.982809879514741e-23_rt;
         }
         else if constexpr (spec == Si28) {
-            return 4.6456779473820677e-23_rt;
+            return 4.6456779538434786e-23_rt;
         }
         else if constexpr (spec == S32) {
-            return 5.309087322384128e-23_rt;
+            return 5.309087329758563e-23_rt;
         }
 
 

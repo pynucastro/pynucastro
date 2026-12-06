@@ -53,33 +53,35 @@ class TestAmrexAstroCxxNetwork:
     def test_ebind(self, fn):
         """ test the _ebind function """
 
-        answer = ('        if constexpr (spec == N) {\n' +
-                  '            return 0.0_rt;\n' +
-                  '        }\n' +
-                  '        else if constexpr (spec == H1) {\n' +
-                  '            return 0.0_rt;\n' +
-                  '        }\n' +
-                  '        else if constexpr (spec == He4) {\n' +
-                  '            return 28.295662457999697_rt;\n' +
-                  '        }\n' +
-                  '        else if constexpr (spec == C12) {\n' +
-                  '            return 92.16173498399803_rt;\n' +
-                  '        }\n' +
-                  '        else if constexpr (spec == O16) {\n' +
-                  '            return 127.6193154119992_rt;\n' +
-                  '        }\n' +
-                  '        else if constexpr (spec == Ne20) {\n' +
-                  '            return 160.64482384000075_rt;\n' +
-                  '        }\n' +
-                  '        else if constexpr (spec == Ne23) {\n' +
-                  '            return 182.97089593999772_rt;\n' +
-                  '        }\n' +
-                  '        else if constexpr (spec == Na23) {\n' +
-                  '            return 186.56435240400242_rt;\n' +
-                  '        }\n' +
-                  '        else if constexpr (spec == Mg23) {\n' +
-                  '            return 181.7258218679999_rt;\n' +
-                  '        }\n')
+        answer = """\
+        if constexpr (spec == N) {
+            return 0.0_rt;
+        }
+        else if constexpr (spec == H1) {
+            return 0.0_rt;
+        }
+        else if constexpr (spec == He4) {
+            return 28.295661946999644_rt;
+        }
+        else if constexpr (spec == C12) {
+            return 92.16173492400048_rt;
+        }
+        else if constexpr (spec == O16) {
+            return 127.6193156270001_rt;
+        }
+        else if constexpr (spec == Ne20) {
+            return 160.64482974099883_rt;
+        }
+        else if constexpr (spec == Ne23) {
+            return 182.97090575300172_rt;
+        }
+        else if constexpr (spec == Na23) {
+            return 186.56435230299758_rt;
+        }
+        else if constexpr (spec == Mg23) {
+            return 181.7258217769995_rt;
+        }
+"""
 
         assert self.cromulent_ftag(fn._ebind, answer, n_indent=2)
 

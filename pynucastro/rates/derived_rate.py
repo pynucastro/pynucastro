@@ -94,7 +94,7 @@ class DerivedRate(Rate):
 
         self.net_stoich = len(self.source_rate.reactants) - len(self.source_rate.products)
         if self.net_stoich != 0:
-            F *= constants.m_u_C18**(2.5 * self.net_stoich)
+            F *= constants.m_u_C22**(2.5 * self.net_stoich)
             F *= (constants.k * 1.0e9 / (2.0 * np.pi * constants.hbar**2))**(1.5 * self.net_stoich)
 
         self.ratio_factor = np.log(F)

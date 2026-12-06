@@ -81,7 +81,7 @@ class TestDoubleN:
 
         rf, _ = nn
 
-        assert rf.Q == approx(24.06513619999896)
+        assert rf.Q == approx(24.064516141999405)
 
     def test_func(self, nn):
 

@@ -42,25 +42,25 @@ namespace network
             return 0.0_rt;
         }
         else if constexpr (spec == He4) {
-            return 28.295662457999697_rt;
+            return 28.295661946999644_rt;
         }
         else if constexpr (spec == C12) {
-            return 92.16173498399803_rt;
+            return 92.16173492400048_rt;
         }
         else if constexpr (spec == O16) {
-            return 127.6193154119992_rt;
+            return 127.6193156270001_rt;
         }
         else if constexpr (spec == Ne20) {
-            return 160.64482384000075_rt;
+            return 160.64482974099883_rt;
         }
         else if constexpr (spec == Ne23) {
-            return 182.97089593999772_rt;
+            return 182.97090575300172_rt;
         }
         else if constexpr (spec == Na23) {
-            return 186.56435240400242_rt;
+            return 186.56435230299758_rt;
         }
         else if constexpr (spec == Mg23) {
-            return 181.7258218679999_rt;
+            return 181.7258217769995_rt;
         }
 
 
@@ -78,31 +78,31 @@ namespace network
         // Set the mass of the element
 
         if constexpr (spec == N) {
-            return 1.674927498034172e-24_rt;
+            return 1.674927500302497e-24_rt;
         }
         else if constexpr (spec == H1) {
-            return 1.6735328377636005e-24_rt;
+            return 1.673532840117491e-24_rt;
         }
         else if constexpr (spec == He4) {
-            return 6.646479071584587e-24_rt;
+            return 6.646479081739881e-24_rt;
         }
         else if constexpr (spec == C12) {
-            return 1.99264687992e-23_rt;
+            return 1.992646882704e-23_rt;
         }
         else if constexpr (spec == O16) {
-            return 2.6560180592333686e-23_rt;
+            return 2.656018062892779e-23_rt;
         }
         else if constexpr (spec == Ne20) {
-            return 3.3198227947612416e-23_rt;
+            return 3.319822798331464e-23_rt;
         }
         else if constexpr (spec == Ne23) {
-            return 3.818321060312286e-23_rt;
+            return 3.818321063865623e-23_rt;
         }
         else if constexpr (spec == Na23) {
-            return 3.817541002484691e-23_rt;
+            return 3.8175410078139143e-23_rt;
         }
         else if constexpr (spec == Mg23) {
-            return 3.8182640828719474e-23_rt;
+            return 3.818264088207946e-23_rt;
         }
 
 
