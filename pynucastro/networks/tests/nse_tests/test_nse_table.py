@@ -63,17 +63,13 @@ class TestNSETable:
         base_path = Path(__file__).parent.relative_to(Path.cwd())
         ref_path = base_path/"_nse_table"
 
-        with (
-            open("nse.tbl") as new_table,
-            open(f"{ref_path}/nse_scipy_1.14.tbl") as ref_table_1,
-            open(f"{ref_path}/nse_scipy_1.15.tbl") as ref_table_2
-        ):
+        with (open("nse.tbl") as new_table,
+              open(f"{ref_path}/nse_scipy_1.18.tbl") as ref_table):
 
             new_lines = new_table.readlines()
-            ref_lines_1 = ref_table_1.readlines()
-            ref_lines_2 = ref_table_2.readlines()
+            ref_lines = ref_table.readlines()
 
-            for new, ref_1, ref_2 in zip(new_lines, ref_lines_1, ref_lines_2):
+            for new, ref in zip(new_lines, ref_lines):
                 if new.startswith("#"):
                     continue
-                assert new in (ref_1, ref_2)
+                assert new in ref

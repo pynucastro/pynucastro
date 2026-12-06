@@ -39,16 +39,16 @@ namespace network
             return 0.0_rt;
         }
         else if constexpr (spec == He4) {
-            return 28.295662244999676_rt;
+            return 28.295661946999644_rt;
         }
         else if constexpr (spec == Fe52) {
-            return 447.6996418779963_rt;
+            return 447.699638004_rt;
         }
         else if constexpr (spec == Co55) {
-            return 476.8285294009983_rt;
+            return 476.82852522900066_rt;
         }
         else if constexpr (spec == Ni56) {
-            return 483.995200483987_rt;
+            return 483.99519631199655_rt;
         }
 
 

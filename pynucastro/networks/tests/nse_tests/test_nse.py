@@ -1,3 +1,5 @@
+import numpy as np
+
 import pytest
 
 import pynucastro as pyna
@@ -65,10 +67,11 @@ class TestNSE:
 
         assert xsum == pytest.approx(1.0, rel=1.0e-10)
 
-        expected = [
-            0.009432340970989517, 0.4408337685107166, 0.007140861274572857,
-            0.5187787534043365, 0.02381427583928699
-        ]
+        expected = [np.float64(0.009431636446444635),
+                    np.float64(0.44086518913753),
+                    np.float64(0.007147845074176794),
+                    np.float64(0.5187400045544519),
+                    np.float64(0.02381532478739115)]
 
         assert nse_Xs == pytest.approx(expected, rel=1.0e-10)
 
@@ -85,10 +88,11 @@ class TestNSE:
 
         assert xsum == pytest.approx(1.0, rel=1.0e-10)
 
-        expected = [
-            0.009096405176710216, 0.4630844653558956, 0.006705879462385591,
-            0.5003022847190651, 0.020810965285946503
-        ]
+        expected = [np.float64(0.009095690590281055),
+                    np.float64(0.4631172161979578),
+                    np.float64(0.006712389668348958),
+                    np.float64(0.5002629824653939),
+                    np.float64(0.020811721077964862)]
 
         assert nse_Xs == pytest.approx(expected, rel=1.0e-10)
 

@@ -39,10 +39,10 @@ namespace network
             return 0.0_rt;
         }
         else if constexpr (spec == O16) {
-            return 127.61931681900023_rt;
+            return 127.6193156270001_rt;
         }
         else if constexpr (spec == F17) {
-            return 128.21958550699856_rt;
+            return 128.21958431500025_rt;
         }
 
 

@@ -36,31 +36,31 @@ namespace network
         // Set the binding energy of the element
 
         if constexpr (spec == N) {
-            return 1.4900001588102896e-07_rt;
+            return 0.0_rt;
         }
         else if constexpr (spec == H1) {
             return 0.0_rt;
         }
         else if constexpr (spec == He4) {
-            return 28.295662244999676_rt;
+            return 28.295661946999644_rt;
         }
         else if constexpr (spec == C12) {
-            return 92.16173581800103_rt;
+            return 92.16173492400048_rt;
         }
         else if constexpr (spec == O16) {
-            return 127.61931681900023_rt;
+            return 127.6193156270001_rt;
         }
         else if constexpr (spec == Ne20) {
-            return 160.64483123099853_rt;
+            return 160.64482974099883_rt;
         }
         else if constexpr (spec == Ne23) {
-            return 182.97090768999988_rt;
+            return 182.97090575300172_rt;
         }
         else if constexpr (spec == Na23) {
-            return 186.56435409099868_rt;
+            return 186.56435230299758_rt;
         }
         else if constexpr (spec == Mg23) {
-            return 181.7258234159999_rt;
+            return 181.7258217769995_rt;
         }
 
 
