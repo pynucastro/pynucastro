@@ -2,6 +2,7 @@ from pynucastro.nucdata import SpinTable
 
 import pytest
 
+
 class TestSpin:
 
     @classmethod
@@ -40,4 +41,3 @@ class TestSpin:
         # this was present in NUBASE 2020 but is no longer present in NUBASE 2026
         with pytest.raises(NotImplementedError, match="A=275 and Z=107"):
             self.spintable_gs.get_spin_states(a=275, z=107)
-
