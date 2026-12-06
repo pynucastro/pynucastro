@@ -75,7 +75,7 @@ jobs:
       - name: Regenerate ECSN network
         run: |
           cd external/Microphysics/networks/ECSN
-          python ecsn.py
+          NPY_DISABLE_CPU_FEATURES="X86_V3,X86_V4,AVX512_ICL,AVX512_SPR" python ecsn.py
 
       - name: Compile burn_cell (ECSN)
         run: |
@@ -96,7 +96,7 @@ jobs:
       - name: Regenerate ase network
         run: |
           cd external/Microphysics/networks/ase
-          python ase.py
+          NPY_DISABLE_CPU_FEATURES="X86_V3,X86_V4,AVX512_ICL,AVX512_SPR" python ase.py
 
       - name: Compile nse_net_cell (NSE_NET, ase)
         run: |

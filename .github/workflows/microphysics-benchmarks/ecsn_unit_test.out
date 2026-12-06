@@ -2,64 +2,64 @@ Initializing AMReX (26.11-57-g0e6a903f8036)...
 AMReX (26.11-57-g0e6a903f8036) initialized
 starting the single zone burn...
 Maximum Time (s): 0.01
-State Density (g/cm^3): 10000000
+State Density (g/cm^3): 100000000
 State Temperature (K): 3000000000
-Mass Fraction (H1): 1
-Mass Fraction (He4): 0
-Mass Fraction (O16): 0
-Mass Fraction (O20): 0
-Mass Fraction (F20): 0
-Mass Fraction (Ne20): 0
-Mass Fraction (Mg24): 0
-Mass Fraction (Al27): 0
-Mass Fraction (Si28): 0
-Mass Fraction (P31): 0
-Mass Fraction (S32): 0
+Mass Fraction (H1): 0.01
+Mass Fraction (He4): 0.03
+Mass Fraction (O16): 0.5
+Mass Fraction (O20): 0.01
+Mass Fraction (F20): 0.01
+Mass Fraction (Ne20): 0.3
+Mass Fraction (Mg24): 0.1
+Mass Fraction (Al27): 0.01
+Mass Fraction (Si28): 0.01
+Mass Fraction (P31): 0.01
+Mass Fraction (S32): 0.01
 RHS at t = 0
-    H1 -1.303277975e-19
-   He4 1.255487333e-19
-   O16 3.173968795e-28
-   O20 -2.177892108e-33
-   F20 -1.048586347e-33
-  Ne20 -3.17393653e-28
-  Mg24 5.464080347e-20
-  Al27 -5.844800075e-20
-  Si28 7.471512681e-20
-   P31 -7.18797967e-20
-   S32 9.71867175e-22
+    H1 -171061600.5
+   He4 164121259.9
+   O16 -67273.73352
+   O20 -8.667258977e-06
+   F20 -1.789563135e-05
+  Ne20 -447648.0568
+  Mg24 68871335.21
+  Al27 -73391041.15
+  Si28 101381667.7
+   P31 -97670559.38
+   S32 1323519.174
 ------------------------------------
 successful? 1
- - Hnuc = -3.540574899e+12
- - added e = -3.540574899e+10
- - final T = 2999999903
+ - Hnuc = 4.397913507e+19
+ - added e = 4.397913507e+17
+ - final T = 6656293637
 ------------------------------------
-e initial = 1.160137331e+18
-e final =   1.160137295e+18
+e initial = 5.995956082e+17
+e final =   1.039386959e+18
 ------------------------------------
 new mass fractions: 
-H1 1
-He4 2.276807047e-24
-O16 1.092595808e-25
-O20 6.577617417e-28
-F20 1.804667853e-27
-Ne20 1e-30
-Mg24 1.848491008e-27
-Al27 1e-30
-Si28 1e-30
-P31 1e-30
-S32 1e-30
+H1 0.009307048978
+He4 3.59898226e-13
+O16 6.945031449e-07
+O20 0.009997687146
+F20 0.00999631436
+Ne20 1.027886772e-13
+Mg24 1.39545878e-06
+Al27 1.84237119e-18
+Si28 0.3262269731
+P31 8.17545584e-14
+S32 0.6444698864
 ------------------------------------
 species creation rates: 
-omegadot(H1): 0
-omegadot(He4): 2.276806047e-22
-omegadot(O16): 1.092585808e-23
-omegadot(O20): 6.567617417e-26
-omegadot(F20): 1.803667853e-25
-omegadot(Ne20): 0
-omegadot(Mg24): 1.847491008e-25
-omegadot(Al27): 0
-omegadot(Si28): 0
-omegadot(P31): 0
-omegadot(S32): 0
-number of steps taken: 300
+omegadot(H1): -0.06929510223
+omegadot(He4): -3
+omegadot(O16): -49.99993055
+omegadot(O20): -0.0002312853547
+omegadot(F20): -0.0003685639786
+omegadot(Ne20): -30
+omegadot(Mg24): -9.999860454
+omegadot(Al27): -1
+omegadot(Si28): 31.62269731
+omegadot(P31): -1
+omegadot(S32): 63.44698864
+number of steps taken: 619
 AMReX (26.11-57-g0e6a903f8036) finalized
