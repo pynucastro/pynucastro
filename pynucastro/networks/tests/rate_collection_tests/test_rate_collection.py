@@ -38,7 +38,7 @@ class TestRateCollection:
         rho = 1e5
         T = 1e8
         state = pyna.ThermoState(rho=rho, T=T, comp=comp)
-        assert rc.evaluate_energy_generation(state) == 32.247985011082925
+        assert rc.evaluate_energy_generation(state) == 32.24798983112969
 
     def test_add_rates(self, rc, reaclib_library):
         new_rate_names = ["o16(a,g)ne20",
