@@ -158,11 +158,11 @@ class TableInterpolator:
 
         """
 
-        if logT < self.temp.min() or logT > self.temp.max():
-            raise ValueError("temperature out of table bounds")
+        # if logT < self.temp.min() or logT > self.temp.max():
+        #     raise ValueError("temperature out of table bounds")
 
-        if logrhoy < self.rhoy.min() or logrhoy > self.rhoy.max():
-            raise ValueError("rhoy out of table bounds")
+        # if logrhoy < self.rhoy.min() or logrhoy > self.rhoy.max():
+        #     raise ValueError("rhoy out of table bounds")
 
         # find the T and rhoY in the data table corresponding to the
         # lower left
@@ -189,8 +189,8 @@ class TableInterpolator:
         idx = self._rhoy_T_to_idx(irhoy+1, jT+1)
         f_ip1jp1 = self.data[idx, component]
 
-        u = (logrhoy - self.rhoy[irhoy]) / dlogrhoy
-        v = (logT - self.temp[jT]) / dlogT
+        u = ((min(max(logrhoy, self.rhoy.min()), self.rhoy.max())) - self.rhoy[irhoy]) / dlogrhoy
+        v = ((min(max(logT, self.temp.min()), self.temp.max())) - self.temp[jT]) / dlogT
 
         E = f_ij
         C = f_ijp1 - f_ij
