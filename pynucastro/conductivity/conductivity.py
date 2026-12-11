@@ -3,21 +3,21 @@
 import numpy as np
 from pynucastro.constants import constants
 
+
 class Conductivity:
     @staticmethod
     def get_K(state, comp, rho, temp, pep, net):
         # --- Unpacking Input ---
-        xmass = np.array([comp.X[nuc] for nuc in net.unique_nuclei]) # mass fractions of the composition
-        xne   = state.n_ele + state.n_pos  # elecron-positron number density (in 1/cm**3)
-        eta   = state.eta  # electron degeneracy parameter (chem potential / k T)
+        xmass = np.array([comp.X[nuc] for nuc in net.unique_nuclei])  # mass fractions of the composition
+        xne = state.n_ele + state.n_pos  # elecron-positron number density (in 1/cm**3)
+        eta = state.eta  # electron degeneracy parameter (chem potential / k T)
 
-        nspec = len(net.unique_nuclei)
-        zion  = np.array([nuc.Z for nuc in net.unique_nuclei])
-        aion  = np.array([nuc.A for nuc in net.unique_nuclei]) 
+        zion = np.array([nuc.Z for nuc in net.unique_nuclei])
+        aion = np.array([nuc.A for nuc in net.unique_nuclei])
 
         aion_inv = 1/aion
 
-        # --- Output --- 
+        # --- Output ---
         # orad   = radiation contribution to the opacity (in cm**2/g)
         # ocond  = conductive contribution to the opacity (in cm**2/g)
         # opac   = the total opacity (in cm**2/g)
@@ -29,32 +29,32 @@ class Conductivity:
         # weid = (pi*kerg)**2/(3*me)
         # iec  = 4*e**4*me/(3*pi*hbar**3)
         # xec  = hbar/kerg*e*sqrt(4*pi/me)
-        
+
         zbound = 0.1e0
         t7peek = 1.0e20
-        k2c    = 4.0/3.0*constants.a*constants.c_light
-        meff   = 1.194648642401440e-10
-        weid   = 6.884326138694269e-5
-        iec    = 1.754582332329132e16
-        xec    = 4.309054377592449e-7
-        rt3    = 1.7320508075688772e0
-        con2   = 1.07726359439811217e-7
+        k2c = 4.0/3.0*constants.a*constants.c_light
+        meff = 1.194648642401440e-10
+        weid = 6.884326138694269e-5
+        iec = 1.754582332329132e16
+        xec = 4.309054377592449e-7
+        rt3 = 1.7320508075688772e0
+        con2 = 1.07726359439811217e-7
 
         # switches for the iben & christy regimes
         t6_switch1 = 0.5
         t6_switch2 = 0.9
 
         # --- Initialize ---
-        opac      = 0.0e0
-        orad      = 0.0e0
-        ocond     = 0.0e0
-        oiben1    = 0.0e0
-        oiben2    = 0.0e0
-        ochrs     = 0.0e0
-        oh        = 0.0e0
-        ov        = 0.0e0
-        zbar      = 0.0e0
-        ytot1     = 0.0e0
+        opac = 0.0e0
+        orad = 0.0e0
+        ocond = 0.0e0
+        oiben1 = 0.0e0
+        oiben2 = 0.0e0
+        ochrs = 0.0e0
+        oh = 0.0e0
+        ov = 0.0e0
+        zbar = 0.0e0
+        ytot1 = 0.0e0
 
         # Set the Composition Variables
         w = np.zeros(6)
@@ -68,16 +68,16 @@ class Conductivity:
         w[:3] += np.bincount(iz, weights=xmass, minlength=3)
         w[3:] += np.bincount(iz, weights=zion**2 * ymass, minlength=3)
 
-        zbar    += np.sum(zion * ymass)
-        ytot1   += ymass
+        zbar += np.sum(zion * ymass)
+        ytot1 += ymass
 
         abar = 1.0e0/ytot1
         zbar = zbar * abar
-        t6   = temp * 1.0e-6
+        t6 = temp * 1.0e-6
 
-        xh  = w[0]
+        xh = w[0]
         xhe = w[1]
-        xz  = w[2]
+        xz = w[2]
 
         # --- Radiative Section ---
         # from iben apj 196 525 1975
@@ -107,7 +107,7 @@ class Conductivity:
 
         # from christy apj 144 108 1966
         if ((t6 < t6_switch2) and (xh >= 1.0e-5)):
-            t4  = temp * 1.0e-4
+            t4 = temp * 1.0e-4
             t4r = np.sqrt(t4)
             t44 = t4*t4*t4*t4
             t45 = t44 * t4
@@ -139,7 +139,6 @@ class Conductivity:
             else:
                 orad = oiben1*(xz/zbound) + oiben2*((zbound-xz)/zbound)
 
-
         # add in the compton scattering opacity, weaver et al. apj 1978 225 1021
         th = min(511.0, temp * 8.617e-8)
         fact = 1.0 + 2.75e-2*th - 4.88e-5*th*th
@@ -147,7 +146,7 @@ class Conductivity:
 
         if (eta <= 500.0):
             facetax = np.exp(0.522*eta - 1.563)
-        
+
         faceta = 1.0 + facetax
         ocompt = 6.65205e-25/(fact * faceta) * xne/rho
         orad += ocompt
@@ -177,7 +176,7 @@ class Conductivity:
         drel = 2.4e-7 * zbar/abar * temp * np.sqrt(temp)
         if (temp <= 1.0e5):
             drel = drel * 15.0
-        
+
         drel10 = np.log10(drel)
         drelim = drel10 + 1.0
 
@@ -200,7 +199,7 @@ class Conductivity:
                         thpl = 2.0*((2.5-zdell10)*thpla + (zdell10-2.0)*thpl)
                 else:
                     thpl = -11.0742 + np.log(zdel*zdel*(1.0 + 9.376/eta02))
-            
+
             # prefac and walf factors
             if (zdell10 < 2.0):
                 pefac = 1.0 + 0.021876*zdel
@@ -264,9 +263,9 @@ class Conductivity:
             xrel = 1.009 * np.cbrt(zbar/abar * rho * 1.0e-6)
             beta2 = xrel*xrel/(1.0 + xrel*xrel)
             jy = (1.0 + 6.0/(5.0*xrel*xrel) + 2.0/(5.0 * np.power(xrel, 4))) * \
-                (np.power(yg, 3) / (3.0 * np.power(1.0 + 0.07414*yg, 3)) * \
-                np.log((2.81 - 0.810*beta2 + yg)/yg) \
-                + np.power(np.pi, 5.0/6.0) * np.power(yg/(13.91 + yg), 4))
+                (np.power(yg, 3) / (3.0 * np.power(1.0 + 0.07414*yg, 3)) *
+                np.log((2.81 - 0.810*beta2 + yg)/yg) + np.power(np.pi, 5.0/6.0) *
+                np.power(yg/(13.91 + yg), 4))
             vee = 0.511 * temp * temp * xmas/(ymas*ymas) * np.sqrt(xmas/ymas) * jy
             cee = wfac/vee
 
@@ -293,10 +292,3 @@ class Conductivity:
         state.conductivity = k2c * temp*temp*temp / (opac * rho)
 
         return state.conductivity
-
-
-                 
-
-
-
-
