@@ -1,12 +1,50 @@
-# Ported from Microphysics by Josh Martin 2026
+"""Thermal conductivity and opacity for stellar plasmas
+
+Ported from the Microphysics conductivity routine
+"""
 
 import numpy as np
 from pynucastro.constants import constants
 
 
 class Conductivity:
+    """Computing the thermal conductivity from radiative and conductive opacities"""
+
     @staticmethod
     def get_K(state, comp, rho, temp, pep, net):
+        """Return the thermal conductivity in erg/cm/K/s
+
+        The radiative opacity (orad) and conductive opacity (ocond) are combined
+        into a total opacity (opac), which is converted into a conductivity using
+        the temperature (temp) and density (rho)
+
+        Parameters
+        ----------
+        state : object
+            Thermodynamic state providing n_ele, n_pos, and eta.
+            The result is also stored in the state object as
+            'state.conductivity'
+
+        comp : object
+            Composition providing mass fractions via 'comp.X[nuc]'
+
+        rho : float
+            Density in g/cm**3
+
+        temp : float
+            Temperature in K
+
+        pep : float
+            Electron-positron pressure used in the Christy opacity 'ochrs'
+
+        net : object
+            Network providing 'unique_nuclei'.
+
+        Returns
+        -------
+        float
+            Thermal conductivity in erg/cm/K/s.
+        """
         # --- Unpacking Input ---
         xmass = np.array([comp.X[nuc] for nuc in net.unique_nuclei])  # mass fractions of the composition
         xne = state.n_ele + state.n_pos  # elecron-positron number density (in 1/cm**3)
