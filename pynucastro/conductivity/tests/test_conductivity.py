@@ -3,14 +3,16 @@
 # nearly the same since the pynucastro routine is based off the
 # microphysics routine.
 
-import yt
+from types import SimpleNamespace
+
 import numpy as np
+import yt
 from pytest import approx
+
 import pynucastro as pyna
 from pynucastro.conductivity.conductivity import Conductivity
-from pynucastro.nucdata import Composition
 from pynucastro.eos.stellar_eos import EOSState
-from types import SimpleNamespace
+from pynucastro.nucdata import Composition
 
 
 def test_conductivity():
