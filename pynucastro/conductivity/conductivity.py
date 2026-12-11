@@ -108,7 +108,7 @@ class Conductivity:
         w[3:] += np.bincount(iz, weights=zion**2 * ymass, minlength=3)
 
         zbar += np.sum(zion * ymass)
-        ytot1 += ymass
+        ytot1 = np.sum(ymass)
 
         abar = 1.0e0/ytot1
         zbar = zbar * abar
