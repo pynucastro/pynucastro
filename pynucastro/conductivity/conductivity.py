@@ -60,13 +60,16 @@ class Conductivity:
         w = np.zeros(6)
 
         # The idea here is that w[0] is H, w[1] is He, and w[2] is metals
-        for i in range(nspec):
-            iz = int(np.clip(zion[i], 1, 3)) - 1
-            ymass = xmass[i] * aion_inv[i]
-            w[iz]   += xmass[i]
-            w[iz+3] += zion[i]**2 * ymass
-            zbar    += zion[i] * ymass
-            ytot1   += ymass
+        # The w, zbar, and ytot1 calculations from microphysics have been
+        # vectorized here
+        iz = np.clip(zion.astype(int), 1, 3) - 1
+        ymass = xmass * aion_inv
+
+        w[:3] += np.bincount(iz, weights=xmass, minlength=3)
+        w[3:] += np.bincount(iz, weights=zion**2 * ymass, minlength=3)
+
+        zbar    += np.sum(zion * ymass)
+        ytot1   += ymass
 
         abar = 1.0e0/ytot1
         zbar = zbar * abar
