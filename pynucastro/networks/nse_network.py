@@ -340,7 +340,7 @@ class NSENetwork(RateCollection):
 
         raise ValueError("Unable to find a solution, try to adjust initial guess manually")
 
-    def generate_table(self, rho_values=None, T_values=None, Ye_values=None,
+    def generate_table(self, rho_values=None, T_values=None, Ye_values=None, *,
                        comp_reduction_func=None,
                        verbose=False, use_mpi=False, outfile="nse.tbl"):
         """Generate a table of NSE properties.  For every combination
