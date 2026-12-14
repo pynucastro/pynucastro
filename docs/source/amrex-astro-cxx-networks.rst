@@ -42,11 +42,11 @@ SymPy to build up an expression for each term and then use SymPy's
 With screening enabled, we need to account for both the temperature
 and composition dependence of the screening factor in the Jacobian.
 For composition, derivatives of the screening function with respect to :math:`Y_e =
-\sum_j Z_j Y_j` and :math:`Z_2 = \sum_j Z_j^2 Y_j` are computed and
+\sum_j Z_j Y_j` and :math:`S_2 = \sum_j Z_j^2 Y_j` are computed and
 used to correct the Jacobian row for the composition dependence.  This
 requires the Microphysics screening interface providing
 ``screening_dual_t`` and derivatives of log screening with respect to
-temperature, :math:`Y_e`, and :math:`Z_2`.  For temperature, the
+temperature, :math:`Y_e`, and :math:`S_2`.  For temperature, the
 derivative of the screening function is combined with the derivative
 of the rate with respect to temperature.
 

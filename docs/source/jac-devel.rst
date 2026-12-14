@@ -243,9 +243,8 @@ with
 Status of this term:
 
 * ``RateCollection`` : this contribution is computed directly in :py:meth:`Rate.eval_jacobian_term <pynucastro.rates.rate.Rate.eval_jacobian_term>`.
-* ``PythonNetwork`` : not yet implemented.
-* ``SimpleCxxNetwork`` : not yet implemented.
-* ``AmrexAstroCxxNetwork`` : stored in ``rate_derivs_t`` when the screening factor
+* ``PythonNetwork`` : stored in ``RateEval`` and added to the Jacobian as it is constructed in ``jac_eq``.
+* ``AmrexAstroCxxNetwork`` / ``SimplexCxxNetwork`` : stored in ``rate_derivs_t`` when the screening factor
   is computed and explicitly added to the Jacobian during the final construction of
   the Jacobian in ``actual_rhs.H`` (managed via :py:meth:`_jacnuc_screening <pynucastro.networks.base_cxx_network.BaseCxxNetwork._jacnuc_screening>`).
 
