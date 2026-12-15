@@ -576,7 +576,8 @@ def nucleus_plot_segre(nuclei, zoom=True, title=None, outfile=None):
     Parameters
     ----------
     nuclei : list(Nucleus)
-        the elements to highlight on the chart
+        the elements to highlight on the chart. Passing an empty list
+        shows the full Segrè chart
     zoom : bool
         whether to center the chart on the highlighted elements only
     title : str
@@ -600,7 +601,7 @@ def nucleus_plot_segre(nuclei, zoom=True, title=None, outfile=None):
 
     max_Z = max([nuc.Z for nuc in isotopes_all])
     max_N = max([nuc.N for nuc in isotopes_all])
-    if zoom:
+    if zoom and len(nuclei) > 0:
         max_Z = max([nuc.Z for nuc in nuclei])
         max_N = max([nuc.N for nuc in nuclei])
 
@@ -622,9 +623,10 @@ def nucleus_plot_segre(nuclei, zoom=True, title=None, outfile=None):
     mpl.pyplot.tight_layout()
 
     legend_marker_size = 12
-    handles = [
+    handles = ([
         mpl.lines.Line2D([0], [0], markerfacecolor=color_select, label='Nuclei in selection',
-                      marker='s', markersize=legend_marker_size, ls='', markeredgewidth=0),
+                      marker='s', markersize=legend_marker_size, ls='', markeredgewidth=0)
+    ] if len(nuclei) > 0 else []) + [
         mpl.lines.Line2D([0], [0], markerfacecolor=color_stable, label='Stable',
                       marker='s', markersize=legend_marker_size, ls='', markeredgewidth=0),
         mpl.lines.Line2D([0], [0], markerfacecolor=color_unstab, label='Unstable',
