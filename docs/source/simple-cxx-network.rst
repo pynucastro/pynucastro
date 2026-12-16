@@ -154,4 +154,3 @@ By default screening is included.  To disable screening, compile as:
 .. prompt:: bash
 
    make DISABLE_SCREENING=TRUE
-
