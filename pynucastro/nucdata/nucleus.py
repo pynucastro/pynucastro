@@ -568,7 +568,7 @@ def _add_squares(ax, nuclei, width, color='black'):
     ax.add_collection(mpl.collections.PatchCollection(patchlist, color=color))
 
 
-def nucleus_plot_segre(nuclei, zoom=True, title=None, outfile=None):
+def nuclei_plot_segre(nuclei, zoom=True, title=None, outfile=None):
     """Make a plot of the listed nuclei against a background of all
     known stable and unstable isotopes. This format was first published
     by Emilio Segrè in 1945.
