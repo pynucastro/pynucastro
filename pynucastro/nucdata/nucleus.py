@@ -573,7 +573,7 @@ def _add_squares(ax, nuclei, width, color='black', hatch=None, background_color=
     ax.add_collection(mpl.collection.PatchCollection(patchlist, match_original=True, hatch=hatch))
 
 
-def nuclei_plot_segre(nuclei, zoom=True, title=None, outfile=None):
+def nuclei_plot_segre(nuclei, approx_nuclei=None, inert_nuclei=None, zoom=True, title=None, outfile=None):
     """Make a plot of the listed nuclei against a background of all
     known stable and unstable isotopes. This format was first published
     by Emilio Segrè in 1945.
@@ -581,8 +581,12 @@ def nuclei_plot_segre(nuclei, zoom=True, title=None, outfile=None):
     Parameters
     ----------
     nuclei : list(Nucleus)
-        the elements to highlight on the chart. Passing an empty list
+        the isotopes to highlight on the chart. Passing an empty list
         shows the full Segrè chart
+    approx_nuclei : list(Nucleus)
+        isotopes to color with an X hatching
+    inert_nuclei : list(Nucleus)
+        isotopes to color with a dotted hatching
     zoom : bool
         whether to center the chart on the highlighted elements only
     title : str
@@ -615,6 +619,12 @@ def nuclei_plot_segre(nuclei, zoom=True, title=None, outfile=None):
     _add_squares(ax, isotopes_all, width, color=color_unstab)
     _add_squares(ax, isotopes_stable, width, color=color_stable)
     _add_squares(ax, nuclei, width, color=color_select)
+    if approx_nuclei is not None:
+        background_color = [color_stable if n in isotopes_stable else color_unstab for n in approx_nuclei]
+        _add_squares(ax, approx_nuclei, width, color=color_select, hatch='xx', background_color=background_color)
+    if inert_nuclei is not None:
+        background_color = [color_stable if n in isotopes_stable else color_unstab for n in inert_nuclei]
+        _add_squares(ax, inert_nuclei, width, color=color_select, hatch='..', background_color=background_color)
 
     ax.set_aspect('equal')
     ax.set_xlim(-2, max_Z + 4)
@@ -631,7 +641,15 @@ def nuclei_plot_segre(nuclei, zoom=True, title=None, outfile=None):
     handles = ([
         mpl.lines.Line2D([0], [0], markerfacecolor=color_select, label='Nuclei in selection',
                       marker='s', markersize=legend_marker_size, ls='', markeredgewidth=0)
-    ] if len(nuclei) > 0 else []) + [
+    ] if len(nuclei) > 0 else []) + ([
+        mpl.lines.Line2D([0], [0], markerfacecolor='white', label='Approximated-out nuclei',
+                      markeredgecolor=color_select, hatch='xx',
+                      marker='s', markersize=legend_marker_size, ls='', markeredgewidth=0)
+    ] if approx_nuclei is not None else []) + ([
+        mpl.lines.Line2D([0], [0], markerfacecolor='white', label='Inert nuclei',
+                      markeredgecolor=color_select, hatch='..',
+                      marker='s', markersize=legend_marker_size, ls='', markeredgewidth=0)
+    ] if inert_nuclei is not None else []) + [
         mpl.lines.Line2D([0], [0], markerfacecolor=color_stable, label='Stable',
                       marker='s', markersize=legend_marker_size, ls='', markeredgewidth=0),
         mpl.lines.Line2D([0], [0], markerfacecolor=color_unstab, label='Unstable',
