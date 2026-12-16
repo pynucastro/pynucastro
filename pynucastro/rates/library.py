@@ -15,6 +15,7 @@ from os import walk
 from pathlib import Path
 
 import numpy as np
+import matplotlib.pyplot as plt
 
 from pynucastro.nucdata import Nucleus, UnsupportedNucleus
 from pynucastro.rates import alternate_rates
@@ -1053,9 +1054,10 @@ class TabularWeakLibrary(Library):
         if ordering is None:
             ordering = ["ffn", "oda", "pruet_fuller", "langanke", "suzuki"]
 
-        trates = []
+        self.ordering = ordering
 
-        for source in ordering:
+        trates = []
+        for source in self.ordering:
             source_dir = self.lib_path / Path(source)
             for _, _, filenames in sorted(walk(source_dir)):
                 for f in sorted(filenames):
@@ -1072,34 +1074,162 @@ class TabularWeakLibrary(Library):
 
         Library.__init__(self, rates=trates)
 
+    def plot_coverage_map(self, size=(1600, 800), dpi=100,
+                          label_size=16, legend_size=18, title_size=20,
+                          outfile=None):
+        """Plot all available tabular weak rate coverage
+        by plotting the reactant of the rate. This produces
+        two panels, one for ϐ- decay and positron capture rates,
+        and another for ϐ+ decay and electron capture rates.
+        The order at which rates are plotted is based on ordering
+        when TabularWeakLibrary instance is created.
 
-class TabularLibrary(TabularWeakLibrary):
-    """Create a :py:class:`Library` containing all of the tabular
-    rates we know (excluding duplications) across multiple sources.
+        Parameters
+        ----------
+        size : (tuple, list)
+            (width, height) of the plot in pixels
+        dpi : int
+            dots per inch used with size to set output image size
+        label_size : int
+            size of the label
+        legend_size : int
+            size of the legend
+        title_size : int
+            size of the title shown in the panel
+        outfile : str
+            output name of the plot (extension determines the type)
 
-    .. deprecated:: 3.0 ``TabularLibrary`` has been deprecated.  Use
-       ``TabularWeakLibrary`` instead.  ``TabularLibrary`` will be
-       removed in version 3.1.
+        Returns
+        -------
+        matplotlib.figure.Figure
 
-    Parameters
-    ----------
-    ordering : list of str
-        The list of sources of the rates from lowest to highest
-        precedence.  We will read from the first source, and then for
-        any later sources, for any duplicate rates, we will replace
-        the existing rate with the version from the higher-priority
-        library.  The default ordering is ``["ffn", "oda", "pruet_fuller",
-        "langanke", "suzuki"]``
+        """
 
-    """
+        fig, axs = plt.subplots(1, 2, sharex=True, sharey=True,
+                                figsize=(size[0]/dpi, size[1]/dpi))
 
-    def __init__(self, *args, **kwargs):
-        warnings.warn(
-            "TabularLibrary is deprecated; use TabularWeakLibrary instead.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        super().__init__(*args, **kwargs)
+        # classify all tabular weak rates via its source
+        weaktab_dict = collections.defaultdict(list)
+        for r in self.get_rates():
+                weaktab_dict[r.src].append(r)
+
+        # dictionary to give better label names
+        label_dict = {"ffn": "FFN",
+                      "oda": "Oda",
+                      "pruet_fuller": "Pruet & Fuller",
+                      "langanke": "Langanke",
+                      "suzuki": "Suzuki"}
+
+        # Plot all weak rates
+        for label in self.ordering:
+            rates = weaktab_dict.get(label)
+
+            # Classify into (ϐ- decay and positron capture rates)
+            # and (ϐ+ decay and electron capture rates).
+            betam_rates = [r for r in rates if r.weak_type.startswith("beta")]
+            elec_rates = [r for r in rates if r.weak_type.startswith("electron")]
+
+            plot_label = label_dict.get(label)
+            axs[0].scatter([r.reactants[0].N for r in betam_rates],
+                           [r.reactants[0].Z for r in betam_rates],
+                           marker="s", label=plot_label)
+            axs[1].scatter([r.reactants[0].N for r in elec_rates],
+                           [r.reactants[0].Z for r in elec_rates],
+                           marker="s", label=plot_label)
+
+        # Find stable nuclei in reaclib
+        stable_nuc = set()
+        rl = ReacLibLibrary()
+        for r in rl.get_rates():
+            for reactant in r.reactants:
+                if reactant.tau == "stable":
+                    stable_nuc.add(reactant)
+
+        # find x-y limit
+        high_Z = max(r.products[0].Z for r in self.get_rates())
+        high_N = max(r.products[0].N for r in self.get_rates())
+        max_size = 5 * (max(high_Z, high_N) // 5 + 1)
+
+        for ax in axs:
+            ax.scatter([nuc.N for nuc in stable_nuc], [nuc.Z for nuc in stable_nuc],
+                       marker="s", facecolors="none", edgecolors="k", label="Stable")
+
+            # Plot Z = N line
+            ax.plot([0, max_size], [0, max_size],
+                    ls="--", color="k", alpha=0.9)
+            ax.text(0.75*max_size, 0.75*max_size, r"$Z=N$",
+                    fontsize=label_size, rotation=45, ha="center", va="bottom")
+
+        # Plot magic number lines
+        magic_numbers = [2, 8, 20, 28, 50, 82, 126]
+        vertical_position = {2: ((2, 2), (0, 10)),
+                             8: ((8, 8), (0, 24)),
+                             20: ((20, 20), (5, 32)),
+                             28: ((28, 28), (12, 38)),
+                             50: ((50, 50), (18, 52)),
+                             82: ((82, 82), (25, 55))}
+        horizontal_position = {2: ((0, 10), (2, 2)),
+                               8: ((0, 24), (8, 8)),
+                               20: ((5, 42), (20, 20)),
+                               28: ((16, 52), (28, 28))}
+
+        for m in magic_numbers:
+            if m > max_size:
+                continue
+            try:
+                for ax in axs:
+                    # Draw vertical line
+                    ax.plot(vertical_position[m][0], vertical_position[m][1], ls=":",
+                            color="gray", alpha=0.7)
+
+                    # Add labeling
+                    ax.text(vertical_position[m][0][1], vertical_position[m][1][1],
+                            f"{m}", color="k", va="bottom", ha="center", fontsize=label_size)
+
+                    # Draw horizontal line
+                    ax.plot(horizontal_position[m][0], horizontal_position[m][1], ls=":",
+                            color="gray", alpha=0.7)
+
+                    # Add labeling
+                    ax.text(horizontal_position[m][0][1], horizontal_position[m][1][1],
+                            f"{m}", color="k", va="center", ha="left", fontsize=label_size)
+
+            except KeyError:
+                continue
+
+        for ax in axs:
+            ax.set_xlim(-1, max_size)
+            ax.set_ylim(-1, max_size)
+            ax.set_aspect("equal")
+            ax.tick_params(which="both", direction="in",
+                           labelsize=label_size, size=6,
+                           top=True, left=True, bottom=True, right=True)
+
+        # Add title label for each panel
+        axs[0].text(0.1, 0.9, r"$\beta^{-}$ decay + $e^{+}$ capture",
+                transform=axs[0].transAxes, ha="left", va="top", fontsize=title_size,
+                bbox=dict(facecolor="white", edgecolor="black", linewidth=1.2,
+                          boxstyle="square,pad=0.5"))
+        axs[1].text(0.1, 0.9, r"$\beta^{+}$ decay + $e^{-}$ capture",
+                transform=axs[1].transAxes, ha="left", va="top", fontsize=title_size,
+                bbox=dict(facecolor="white", edgecolor="black", linewidth=1.2,
+                          boxstyle="square,pad=0.5"))
+
+        axs[0].set_ylabel("Z", fontsize=label_size)
+        for ax in axs:
+            ax.set_xlabel("N", fontsize=label_size)
+
+        # single legend for whole figure
+        handles, labels = axs[0].get_legend_handles_labels()
+        fig.legend(handles, labels, loc="upper center",
+                   ncol=len(weaktab_dict)+1, frameon=False, fontsize=legend_size)
+
+        fig.subplots_adjust(top=0.95, wspace=0.05)
+
+        if outfile is not None:
+            fig.savefig(outfile, dpi=dpi)
+
+        return fig
 
 
 class StarLibLibrary(Library):
@@ -1296,11 +1426,11 @@ def full_library():
     lib = Library()
     lib += ReacLibLibrary()
     lib += StarLibLibrary()
-    lib += SuzukiLibrary()
-    lib += LangankeLibrary()
-    lib += PruetFullerLibrary()
     lib += FFNLibrary()
     lib += OdaLibrary()
+    lib += PruetFullerLibrary()
+    lib += LangankeLibrary()
+    lib += SuzukiLibrary()
 
     # discover the alternate rates from the module directly
     rate_classes = [
