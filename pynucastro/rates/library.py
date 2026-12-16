@@ -1207,12 +1207,12 @@ class TabularWeakLibrary(Library):
         # Add title label for each panel
         axs[0].text(0.1, 0.9, r"$\beta^{-}$ decay + $e^{+}$ capture",
                 transform=axs[0].transAxes, ha="left", va="top", fontsize=title_size,
-                bbox={facecolor="white", edgecolor="black", linewidth=1.2,
-                      boxstyle="square,pad=0.5"})
+                bbox={"facecolor": "white", "edgecolor": "black", "linewidth": 1.2,
+                      "boxstyle": "square,pad=0.5"})
         axs[1].text(0.1, 0.9, r"$\beta^{+}$ decay + $e^{-}$ capture",
                 transform=axs[1].transAxes, ha="left", va="top", fontsize=title_size,
-                bbox={facecolor="white", edgecolor="black", linewidth=1.2,
-                      boxstyle="square,pad=0.5"})
+                bbox={"facecolor": "white", "edgecolor": "black", "linewidth": 1.2,
+                      "boxstyle": "square,pad=0.5"})
 
         axs[0].set_ylabel("Z", fontsize=label_size)
         for ax in axs:
