@@ -570,7 +570,7 @@ def _add_squares(ax, nuclei, width, color='black', hatch=None, background_color=
             patchlist.append(mpl.patches.Rectangle((n.Z-width/2, n.N-width/2), width, width, fill=True, facecolor=b, edgecolor=color))
         else:
             patchlist.append(mpl.patches.Rectangle((n.Z-width/2, n.N-width/2), width, width, fill=True, color=color))
-    ax.add_collection(mpl.collection.PatchCollection(patchlist, match_original=True, hatch=hatch))
+    ax.add_collection(mpl.collections.PatchCollection(patchlist, match_original=True, hatch=hatch))
 
 
 def nuclei_plot_segre(nuclei, approx_nuclei=None, inert_nuclei=None, zoom=True, title=None, outfile=None):
