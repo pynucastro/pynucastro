@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pynucastro.rates.tabular_rate &#8212; pynucastro 3.2.0.post24+gefb27020c documentation</title>
+    <title>pynucastro.rates.tabular_rate &#8212; pynucastro 3.2.0.post25+g8eabfad9f documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../_static/documentation_options.js?v=d5617eeb"></script>
+    <script src="../../../_static/documentation_options.js?v=512fd437"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1166,7 +1166,8 @@
 <a class="viewcode-back" href="../../../pynucastro.rates.tabular_rate.html#pynucastro.rates.tabular_rate.TabularWeakRate.eval_jacobian_term">[docs]</a>
     <span class="nd">@need_state</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">eval_jacobian_term</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">y_i</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span>
-                           <span class="n">screen_func</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+                           <span class="n">screen_func</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                           <span class="n">include_screening_comp_derivs</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Evaluate ∂flux/∂(y_i), the derivative of the rate with</span>
 <span class="sd">        respect to ``y_i``.  This flux term has the full composition</span>
 <span class="sd">        dependence, i.e., for a decay rate:</span>
@@ -1189,6 +1190,9 @@
 <span class="sd">        screen_func : Callable</span>
 <span class="sd">            Screening doesn't apply for electron-capture / decay rates, but</span>
 <span class="sd">            we include the argument here to ensure the interface is standard.</span>
+<span class="sd">        include_screening_comp_derivs : bool</span>
+<span class="sd">            do we include the derivatives of the screening factor with respect</span>
+<span class="sd">            to composition (via the plasma state).</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1197,7 +1201,8 @@
 <span class="sd">        """</span>
 
         <span class="n">explicit_term</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">eval_jacobian_term</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">y_i</span><span class="p">,</span>
-                                                   <span class="n">screen_func</span><span class="o">=</span><span class="n">screen_func</span><span class="p">)</span>
+                                                   <span class="n">screen_func</span><span class="o">=</span><span class="n">screen_func</span><span class="p">,</span>
+                                                   <span class="n">include_screening_comp_derivs</span><span class="o">=</span><span class="n">include_screening_comp_derivs</span><span class="p">)</span>
 
         <span class="n">parent</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reactants</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
         <span class="n">Yp</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">comp</span><span class="p">[</span><span class="n">parent</span><span class="p">]</span> <span class="o">/</span> <span class="n">parent</span><span class="o">.</span><span class="n">A</span>

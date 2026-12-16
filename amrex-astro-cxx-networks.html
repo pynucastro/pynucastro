@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>AMReX Astro Microphysics Networks &#8212; pynucastro 3.2.0.post24+gefb27020c documentation</title>
+    <title>AMReX Astro Microphysics Networks &#8212; pynucastro 3.2.0.post25+g8eabfad9f documentation</title>
   
   
   
@@ -42,12 +42,14 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=d5617eeb"></script>
+    <script src="_static/documentation_options.js?v=512fd437"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="_static/copybutton.js?v=eaa7b67c"></script>
     <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'amrex-astro-cxx-networks';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -662,6 +664,16 @@ the code output by a function if the line has a function tag in it.</p>
 <p>For the generation of the righthand side of the network itself, we use
 SymPy to build up an expression for each term and then use SymPy’s
 <a class="reference external" href="https://docs.sympy.org/latest/modules/printing.html#sympy.printing.codeprinter.cxxcode">cxxcode</a> function to translate it into C++ code.  This is managed by the <a class="reference internal" href="pynucastro.networks.sympy_network_support.html#pynucastro.networks.sympy_network_support.SympyRates" title="pynucastro.networks.sympy_network_support.SympyRates"><code class="xref py py-class docutils literal notranslate"><span class="pre">SympyRates</span></code></a> class.</p>
+<p>With screening enabled, we need to account for both the temperature
+and composition dependence of the screening factor in the Jacobian.
+For composition, derivatives of the screening function with respect to <span class="math notranslate nohighlight">\(Y_e =
+\sum_j Z_j Y_j\)</span> and <span class="math notranslate nohighlight">\(S_2 = \sum_j Z_j^2 Y_j\)</span> are computed and
+used to correct the Jacobian row for the composition dependence.  This
+requires the Microphysics screening interface providing
+<code class="docutils literal notranslate"><span class="pre">screening_dual_t</span></code> and derivatives of log screening with respect to
+temperature, <span class="math notranslate nohighlight">\(Y_e\)</span>, and <span class="math notranslate nohighlight">\(S_2\)</span>.  For temperature, the
+derivative of the screening function is combined with the derivative
+of the rate with respect to temperature.</p>
 <p>This will directly write out the C++ code into a collection of headers
 and source files.  These are:</p>
 <ul>

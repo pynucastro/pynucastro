@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Screening composition derivatives &#8212; pynucastro 3.2.0.post24+gefb27020c documentation</title>
+    <title>Screening composition derivatives &#8212; pynucastro 3.2.0.post25+g8eabfad9f documentation</title>
   
   
   
@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=d5617eeb"></script>
+    <script src="_static/documentation_options.js?v=512fd437"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -634,7 +634,7 @@
                 <article class="bd-article">
                   
   <section id="screening-composition-derivatives">
-<h1>Screening composition derivatives<a class="headerlink" href="#screening-composition-derivatives" title="Link to this heading">#</a></h1>
+<span id="sec-screening-derivs"></span><h1>Screening composition derivatives<a class="headerlink" href="#screening-composition-derivatives" title="Link to this heading">#</a></h1>
 <p>Derivatives of the screening functions with respect to composition
 are performed using the <a class="reference internal" href="pynucastro.autodiff.html#module-pynucastro.autodiff" title="pynucastro.autodiff"><code class="xref py py-mod docutils literal notranslate"><span class="pre">autodiff</span></code></a> module.</p>
 <p>All five screening prescriptions support derivatives with respect to the
@@ -716,9 +716,8 @@ and <code class="docutils literal notranslate"><span class="pre">h.deriv.d2</spa
   + Z_i^2\frac{\partial h}{\partial S_2} \\
 \frac{\partial f}{\partial Y_i} &amp;= f\frac{\partial h}{\partial Y_i}.\end{split}\]</div>
 </div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">h</span> <span class="o">=</span> <span class="n">chugunov_2009</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">pair</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">h</span> <span class="o">=</span> <span class="n">chugunov_2009</span><span class="p">(</span><span class="n">pstate</span><span class="p">,</span> <span class="n">pair</span><span class="p">)</span>
 
-<span class="n">dh_dY</span> <span class="o">=</span> <span class="n">Z</span> <span class="o">*</span> <span class="n">h</span><span class="o">.</span><span class="n">deriv</span><span class="o">.</span><span class="n">d1</span> <span class="o">+</span> <span class="n">Z</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">h</span><span class="o">.</span><span class="n">deriv</span><span class="o">.</span><span class="n">d2</span>
 <span class="n">factor</span> <span class="o">=</span> <span class="n">dual</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
 <span class="n">dfactor_dY</span> <span class="o">=</span> <span class="n">Z</span> <span class="o">*</span> <span class="n">factor</span><span class="o">.</span><span class="n">deriv</span><span class="o">.</span><span class="n">d1</span> <span class="o">+</span> <span class="n">Z</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">factor</span><span class="o">.</span><span class="n">deriv</span><span class="o">.</span><span class="n">d2</span>
 </pre></div>

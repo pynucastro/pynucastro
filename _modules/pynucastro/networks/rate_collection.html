@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pynucastro.networks.rate_collection &#8212; pynucastro 3.2.0.post24+gefb27020c documentation</title>
+    <title>pynucastro.networks.rate_collection &#8212; pynucastro 3.2.0.post25+g8eabfad9f documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../_static/documentation_options.js?v=d5617eeb"></script>
+    <script src="../../../_static/documentation_options.js?v=512fd437"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1816,7 +1816,8 @@
 <a class="viewcode-back" href="../../../pynucastro.networks.rate_collection.html#pynucastro.networks.rate_collection.RateCollection.evaluate_jacobian">[docs]</a>
     <span class="nd">@need_state</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate_jacobian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span>
-                          <span class="n">screen_func</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">exclude_rates</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+                          <span class="n">screen_func</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">exclude_rates</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                          <span class="n">include_screening_comp_derivs</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Return an array of the form J_ij = ∂Ẏ_i/∂Y_j for the</span>
 <span class="sd">        network.  The i and j indices are in the order of</span>
 <span class="sd">        ``RateCollection.unique_nuclei``.</span>
@@ -1832,6 +1833,9 @@
 <span class="sd">            correction.</span>
 <span class="sd">        exclude_rates : Iterable(Rate)</span>
 <span class="sd">            a list of rates to omit from the construction of the Jacobian.</span>
+<span class="sd">        include_screening_comp_derivs : bool</span>
+<span class="sd">            do we include the derivatives of the screening factor with respect</span>
+<span class="sd">            to composition (via the plasma state).</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1874,7 +1878,8 @@
                     <span class="c1"># Note eval_jacobian_term already includes screening</span>
                     <span class="n">jac</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">+=</span> <span class="n">c</span> <span class="o">*</span> \
                         <span class="n">r</span><span class="o">.</span><span class="n">eval_jacobian_term</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">n_j</span><span class="p">,</span>
-                                             <span class="n">screen_func</span><span class="o">=</span><span class="n">screen_func</span><span class="p">)</span>
+                                             <span class="n">screen_func</span><span class="o">=</span><span class="n">screen_func</span><span class="p">,</span>
+                                             <span class="n">include_screening_comp_derivs</span><span class="o">=</span><span class="n">include_screening_comp_derivs</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">jac</span></div>
 
@@ -3293,6 +3298,7 @@
     <span class="nd">@need_state</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_jacobian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span>
                       <span class="n">outfile</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">screen_func</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                      <span class="n">include_screening_comp_derivs</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                       <span class="n">rate_scaling</span><span class="o">=</span><span class="mf">1.e10</span><span class="p">,</span>
                       <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">800</span><span class="p">,</span> <span class="mi">800</span><span class="p">),</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Plot the Jacobian matrix of the system.</span>
@@ -3308,6 +3314,9 @@
 <span class="sd">            one of the screening functions from :py:mod:`pynucastro.screening`</span>
 <span class="sd">            -- if provided, then the evaluated rates will include the screening</span>
 <span class="sd">            correction.</span>
+<span class="sd">        include_screening_comp_derivs : bool</span>
+<span class="sd">            do we include the derivatives of the screening factor with respect</span>
+<span class="sd">            to composition (via the plasma state).</span>
 <span class="sd">        rate_scaling : float</span>
 <span class="sd">            the cutoff of values that we show, relative to the peak.  Any</span>
 <span class="sd">            Jacobian element smaller than this will not be shown.</span>
@@ -3322,7 +3331,8 @@
 
 <span class="sd">        """</span>
 
-        <span class="n">jac</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_jacobian</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">screen_func</span><span class="o">=</span><span class="n">screen_func</span><span class="p">)</span>
+        <span class="n">jac</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_jacobian</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">screen_func</span><span class="o">=</span><span class="n">screen_func</span><span class="p">,</span>
+                                     <span class="n">include_screening_comp_derivs</span><span class="o">=</span><span class="n">include_screening_comp_derivs</span><span class="p">)</span>
 
         <span class="n">valid_max</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">jac</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
 

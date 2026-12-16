@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Integrating a Network &#8212; pynucastro 3.2.0.post24+gefb27020c documentation</title>
+    <title>Integrating a Network &#8212; pynucastro 3.2.0.post25+g8eabfad9f documentation</title>
   
   
   
@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=d5617eeb"></script>
+    <script src="_static/documentation_options.js?v=512fd437"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -816,7 +816,7 @@ N_A = constants.N_A
 from pynucastro.rates import (TableIndex, TableInterpolator, TabularWeakRate,
                               TempTableInterpolator, TemperatureTabularRate,
                               Tfactors)
-from pynucastro.screening import PlasmaState, ScreenFactors
+from pynucastro.screening import make_plasma_state_with_derivatives, ScreenFactors
 
 jp = 0
 jhe4 = 1
@@ -916,6 +916,8 @@ class ScreenIdx(IntEnum):
     ("enuc_weak", numba.float64),
     ("rates", numba.float64[:]),
     ("log_scor", numba.float64[:]),
+    ("dlog_scor_dYe", numba.float64[:]),
+    ("dlog_scor_dS2", numba.float64[:]),
     ("dweak_ydot_dYe", numba.float64[:]),
 ])
 class RateEval:
@@ -923,6 +925,8 @@ class RateEval:
         self.enuc_weak = 0.0
         self.rates = np.full(8, np.nan)
         self.log_scor = np.zeros(5)
+        self.dlog_scor_dYe = np.zeros(5)
+        self.dlog_scor_dS2 = np.zeros(5)
         self.dweak_ydot_dYe = np.zeros(9)
 
 @numba.njit()
@@ -1134,18 +1138,43 @@ def do_rate_eval(t, Y, rho, T, screen_func):
 
 
     if screen_func is not None:
-        plasma_state = PlasmaState(T, rho, Y, Z)
+        plasma_state = make_plasma_state_with_derivatives(T, rho, Y, Z)
 
+        # p + C12
         scn_fac = ScreenFactors(1, 1, 6, 12)
-        rate_eval.log_scor[ScreenIdx.p_C12] = screen_func(plasma_state, scn_fac)
+        log_scor = screen_func(plasma_state, scn_fac)
+        rate_eval.log_scor[ScreenIdx.p_C12] = log_scor.value
+        rate_eval.dlog_scor_dYe[ScreenIdx.p_C12] = log_scor.deriv.d1
+        rate_eval.dlog_scor_dS2[ScreenIdx.p_C12] = log_scor.deriv.d2
+
+        # p + C13
         scn_fac = ScreenFactors(1, 1, 6, 13)
-        rate_eval.log_scor[ScreenIdx.p_C13] = screen_func(plasma_state, scn_fac)
+        log_scor = screen_func(plasma_state, scn_fac)
+        rate_eval.log_scor[ScreenIdx.p_C13] = log_scor.value
+        rate_eval.dlog_scor_dYe[ScreenIdx.p_C13] = log_scor.deriv.d1
+        rate_eval.dlog_scor_dS2[ScreenIdx.p_C13] = log_scor.deriv.d2
+
+        # p + N13
         scn_fac = ScreenFactors(1, 1, 7, 13)
-        rate_eval.log_scor[ScreenIdx.p_N13] = screen_func(plasma_state, scn_fac)
+        log_scor = screen_func(plasma_state, scn_fac)
+        rate_eval.log_scor[ScreenIdx.p_N13] = log_scor.value
+        rate_eval.dlog_scor_dYe[ScreenIdx.p_N13] = log_scor.deriv.d1
+        rate_eval.dlog_scor_dS2[ScreenIdx.p_N13] = log_scor.deriv.d2
+
+        # p + N14
         scn_fac = ScreenFactors(1, 1, 7, 14)
-        rate_eval.log_scor[ScreenIdx.p_N14] = screen_func(plasma_state, scn_fac)
+        log_scor = screen_func(plasma_state, scn_fac)
+        rate_eval.log_scor[ScreenIdx.p_N14] = log_scor.value
+        rate_eval.dlog_scor_dYe[ScreenIdx.p_N14] = log_scor.deriv.d1
+        rate_eval.dlog_scor_dS2[ScreenIdx.p_N14] = log_scor.deriv.d2
+
+        # p + N15
         scn_fac = ScreenFactors(1, 1, 7, 15)
-        rate_eval.log_scor[ScreenIdx.p_N15] = screen_func(plasma_state, scn_fac)
+        log_scor = screen_func(plasma_state, scn_fac)
+        rate_eval.log_scor[ScreenIdx.p_N15] = log_scor.value
+        rate_eval.dlog_scor_dYe[ScreenIdx.p_N15] = log_scor.deriv.d1
+        rate_eval.dlog_scor_dS2[ScreenIdx.p_N15] = log_scor.deriv.d2
+
 
     rhoY = rho * ye(Y)
     log_rhoY = np.log10(rhoY)
@@ -1362,6 +1391,109 @@ def jacobian_eq(t, Y, rho, T, screen_func):
        -rate_eval.rates[RateIdx.O15_to_N15_beta_pos_reaclib]
        )
 
+    if screen_func is not None:
+        # p: screening dependence through Ye and S2
+        dscreen_ydot_dYe = 0.0
+        dscreen_ydot_dS2 = 0.0
+        flux = -1*(rho*Y[jp]*Y[jc12]*rate_eval.rates[RateIdx.C12_p_to_N13_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_C12])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_C12])
+        flux = -1*(rho*Y[jp]*Y[jc13]*rate_eval.rates[RateIdx.C13_p_to_N14_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_C13])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_C13])
+        flux = -1*(rho*Y[jp]*Y[jn13]*rate_eval.rates[RateIdx.N13_p_to_O14_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_N13])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_N13])
+        flux = -1*(rho*Y[jp]*Y[jn14]*rate_eval.rates[RateIdx.N14_p_to_O15_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_N14])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_N14])
+        flux = -1*(rho*Y[jp]*Y[jn15]*rate_eval.rates[RateIdx.N15_p_to_He4_C12_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_N15])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_N15])
+        for jcol in range(nnuc):
+            jac[jp, jcol] += dscreen_ydot_dYe * Z[jcol] + dscreen_ydot_dS2 * Z[jcol]**2
+
+        # He4: screening dependence through Ye and S2
+        dscreen_ydot_dYe = 0.0
+        dscreen_ydot_dS2 = 0.0
+        flux = 1*(rho*Y[jp]*Y[jn15]*rate_eval.rates[RateIdx.N15_p_to_He4_C12_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_N15])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_N15])
+        for jcol in range(nnuc):
+            jac[jhe4, jcol] += dscreen_ydot_dYe * Z[jcol] + dscreen_ydot_dS2 * Z[jcol]**2
+
+        # C12: screening dependence through Ye and S2
+        dscreen_ydot_dYe = 0.0
+        dscreen_ydot_dS2 = 0.0
+        flux = -1*(rho*Y[jp]*Y[jc12]*rate_eval.rates[RateIdx.C12_p_to_N13_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_C12])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_C12])
+        flux = 1*(rho*Y[jp]*Y[jn15]*rate_eval.rates[RateIdx.N15_p_to_He4_C12_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_N15])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_N15])
+        for jcol in range(nnuc):
+            jac[jc12, jcol] += dscreen_ydot_dYe * Z[jcol] + dscreen_ydot_dS2 * Z[jcol]**2
+
+        # C13: screening dependence through Ye and S2
+        dscreen_ydot_dYe = 0.0
+        dscreen_ydot_dS2 = 0.0
+        flux = -1*(rho*Y[jp]*Y[jc13]*rate_eval.rates[RateIdx.C13_p_to_N14_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_C13])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_C13])
+        for jcol in range(nnuc):
+            jac[jc13, jcol] += dscreen_ydot_dYe * Z[jcol] + dscreen_ydot_dS2 * Z[jcol]**2
+
+        # N13: screening dependence through Ye and S2
+        dscreen_ydot_dYe = 0.0
+        dscreen_ydot_dS2 = 0.0
+        flux = 1*(rho*Y[jp]*Y[jc12]*rate_eval.rates[RateIdx.C12_p_to_N13_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_C12])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_C12])
+        flux = -1*(rho*Y[jp]*Y[jn13]*rate_eval.rates[RateIdx.N13_p_to_O14_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_N13])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_N13])
+        for jcol in range(nnuc):
+            jac[jn13, jcol] += dscreen_ydot_dYe * Z[jcol] + dscreen_ydot_dS2 * Z[jcol]**2
+
+        # N14: screening dependence through Ye and S2
+        dscreen_ydot_dYe = 0.0
+        dscreen_ydot_dS2 = 0.0
+        flux = 1*(rho*Y[jp]*Y[jc13]*rate_eval.rates[RateIdx.C13_p_to_N14_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_C13])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_C13])
+        flux = -1*(rho*Y[jp]*Y[jn14]*rate_eval.rates[RateIdx.N14_p_to_O15_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_N14])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_N14])
+        for jcol in range(nnuc):
+            jac[jn14, jcol] += dscreen_ydot_dYe * Z[jcol] + dscreen_ydot_dS2 * Z[jcol]**2
+
+        # N15: screening dependence through Ye and S2
+        dscreen_ydot_dYe = 0.0
+        dscreen_ydot_dS2 = 0.0
+        flux = -1*(rho*Y[jp]*Y[jn15]*rate_eval.rates[RateIdx.N15_p_to_He4_C12_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_N15])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_N15])
+        for jcol in range(nnuc):
+            jac[jn15, jcol] += dscreen_ydot_dYe * Z[jcol] + dscreen_ydot_dS2 * Z[jcol]**2
+
+        # O14: screening dependence through Ye and S2
+        dscreen_ydot_dYe = 0.0
+        dscreen_ydot_dS2 = 0.0
+        flux = 1*(rho*Y[jp]*Y[jn13]*rate_eval.rates[RateIdx.N13_p_to_O14_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_N13])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_N13])
+        for jcol in range(nnuc):
+            jac[jo14, jcol] += dscreen_ydot_dYe * Z[jcol] + dscreen_ydot_dS2 * Z[jcol]**2
+
+        # O15: screening dependence through Ye and S2
+        dscreen_ydot_dYe = 0.0
+        dscreen_ydot_dS2 = 0.0
+        flux = 1*(rho*Y[jp]*Y[jn14]*rate_eval.rates[RateIdx.N14_p_to_O15_reaclib])
+        dscreen_ydot_dYe += flux * (rate_eval.dlog_scor_dYe[ScreenIdx.p_N14])
+        dscreen_ydot_dS2 += flux * (rate_eval.dlog_scor_dS2[ScreenIdx.p_N14])
+        for jcol in range(nnuc):
+            jac[jo15, jcol] += dscreen_ydot_dYe * Z[jcol] + dscreen_ydot_dS2 * Z[jcol]**2
+
     # add ∂λ_weak / ∂Y_e terms now
     # this uses ∂Y_e/∂Y_i = Z_i
     for irow in range(nnuc):
@@ -1508,7 +1640,7 @@ the network as <code class="docutils literal notranslate"><span class="pre">mass
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>epsilon(t=         0) =          117.7738358
 epsilon(t=  2.55e+14) =          2.990307739
-epsilon(t=     1e+20) =      4.503996597e-10
+epsilon(t=     1e+20) =      4.503996655e-10
 </pre></div>
 </div>
 </div>
@@ -1556,7 +1688,7 @@ If no initial molar abundances are provided, the initial composition can be gene
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/b2d905a945ca22727e9a0724ee490dae4807bd95f8b5672b12e982ceebe56409.png" src="_images/b2d905a945ca22727e9a0724ee490dae4807bd95f8b5672b12e982ceebe56409.png" />
+<img alt="_images/bce160ed840adab6f6eae2c3dc117830cf18ec7b28554ae853c18512bad24fe4.png" src="_images/bce160ed840adab6f6eae2c3dc117830cf18ec7b28554ae853c18512bad24fe4.png" />
 </div>
 </div>
 </section>

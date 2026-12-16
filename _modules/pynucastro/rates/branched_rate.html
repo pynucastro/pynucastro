@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pynucastro.rates.branched_rate &#8212; pynucastro 3.2.0.post24+gefb27020c documentation</title>
+    <title>pynucastro.rates.branched_rate &#8212; pynucastro 3.2.0.post25+g8eabfad9f documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../_static/documentation_options.js?v=d5617eeb"></script>
+    <script src="../../../_static/documentation_options.js?v=512fd437"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -727,6 +727,25 @@
         <span class="n">f</span> <span class="o">=</span> <span class="n">r_prim_br</span> <span class="o">/</span> <span class="p">(</span><span class="n">r_prim_br</span> <span class="o">+</span> <span class="n">r_other_br</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">f</span> <span class="o">*</span> <span class="n">r0</span></div>
+
+
+<div class="viewcode-block" id="BranchedRate.get_effective_screening_pairs">
+<a class="viewcode-back" href="../../../pynucastro.rates.branched_rate.html#pynucastro.rates.branched_rate.BranchedRate.get_effective_screening_pairs">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_effective_screening_pairs</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the net set of screening pairs for a rate, after</span>
+<span class="sd">        canceling out any other pairs.  This will be used in computing</span>
+<span class="sd">        the Jacobian composition derivatives of the screening factors.</span>
+<span class="sd">        This comes into play with approximations, where multiple</span>
+<span class="sd">        screened rates may be used in the approximation, but only a</span>
+<span class="sd">        single screening pair should be used for the Jacobian term.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        list((Nucleus, Nucleus))</span>
+
+<span class="sd">        """</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">underlying_rate</span><span class="o">.</span><span class="n">screening_pairs</span></div>
 
 
 <div class="viewcode-block" id="BranchedRate.get_child_rates">

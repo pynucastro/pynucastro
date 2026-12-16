@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Python network &#8212; pynucastro 3.2.0.post24+gefb27020c documentation</title>
+    <title>Python network &#8212; pynucastro 3.2.0.post25+g8eabfad9f documentation</title>
   
   
   
@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=d5617eeb"></script>
+    <script src="_static/documentation_options.js?v=512fd437"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -692,6 +692,18 @@ screening factors, with one entry per unique screening pair indexed by
 The rate functions receive the sum of their pairs’ entries as <code class="docutils literal notranslate"><span class="pre">log_scor</span></code>.
 The array is initialized to zero, so disabling screening leaves the rates
 unscreened.</p>
+<p>Screening also computes the composition derivatives using autodiff.
+<code class="docutils literal notranslate"><span class="pre">RateEval.dlog_scor_dYe</span></code> and <code class="docutils literal notranslate"><span class="pre">RateEval.dlog_scor_dS2</span></code> store the
+derivatives of each pair’s log enhancement with respect to
+<span class="math notranslate nohighlight">\(Y_e = \sum_i Z_i Y_i\)</span> and <span class="math notranslate nohighlight">\(S_2 = \sum_i Z_i^2 Y_i\)</span>,
+at fixed temperature and density (see <a class="reference internal" href="screening_derivs.html#sec-screening-derivs"><span class="std std-ref">Screening composition derivatives</span></a>).
+These arrays remain zero when screening is disabled.  The generated
+Jacobian includes their contribution through
+<span class="math notranslate nohighlight">\(\partial h/\partial Y_j = Z_j\partial h/\partial Y_e +
+Z_j^2\partial h/\partial S_2\)</span>, where <span class="math notranslate nohighlight">\(h\)</span> is the log enhancement.
+Each signed, screened reaction flux multiplies this derivative; approximate
+rates use their effective screening pairs after cancellations.  These are
+unconstrained abundance derivatives at fixed temperature and density.</p>
 </li>
 <li><p>RHS and Jacobian</p>
 <p>Finally, to interface with an ODE solver, we have:</p>

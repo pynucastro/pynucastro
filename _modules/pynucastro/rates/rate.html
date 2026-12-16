@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pynucastro.rates.rate &#8212; pynucastro 3.2.0.post24+gefb27020c documentation</title>
+    <title>pynucastro.rates.rate &#8212; pynucastro 3.2.0.post25+g8eabfad9f documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../_static/documentation_options.js?v=d5617eeb"></script>
+    <script src="../../../_static/documentation_options.js?v=512fd437"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1396,6 +1396,25 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">screening_pairs</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_set_screening_pairs</span><span class="p">()</span>
 
+<div class="viewcode-block" id="Rate.get_effective_screening_pairs">
+<a class="viewcode-back" href="../../../pynucastro.rates.rate.html#pynucastro.rates.rate.Rate.get_effective_screening_pairs">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_effective_screening_pairs</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the net set of screening pairs for a rate, after</span>
+<span class="sd">        canceling out any other pairs.  This will be used in computing</span>
+<span class="sd">        the Jacobian composition derivatives of the screening factors.</span>
+<span class="sd">        This comes into play with approximations, where multiple</span>
+<span class="sd">        screened rates may be used in the approximation, but only a</span>
+<span class="sd">        single screening pair should be used for the Jacobian term.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        list((Nucleus, Nucleus))</span>
+
+<span class="sd">        """</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">screening_pairs</span></div>
+
+
 <div class="viewcode-block" id="Rate.get_child_rates">
 <a class="viewcode-back" href="../../../pynucastro.rates.rate.html#pynucastro.rates.rate.Rate.get_child_rates">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_child_rates</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
@@ -1893,15 +1912,23 @@
 <a class="viewcode-back" href="../../../pynucastro.rates.rate.html#pynucastro.rates.rate.Rate.eval_jacobian_term">[docs]</a>
     <span class="nd">@need_state</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">eval_jacobian_term</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">y_i</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span>
-                           <span class="n">screen_func</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+                           <span class="n">screen_func</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                           <span class="n">include_screening_comp_derivs</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Evaluate dflux/d(y_i), the derivative of the rate with</span>
 <span class="sd">        respect to ``y_i``.  This flux term has the full composition</span>
 <span class="sd">        and density dependence, i.e.:</span>
 
-<span class="sd">        flux = c ρ**n Y1**a Y2**b ... λ</span>
+<span class="sd">        flux = c ρ**n Y1**a Y2**b ... f λ</span>
 
-<span class="sd">        The derivative is only non-zero if this term depends on</span>
-<span class="sd">        nucleus ``y_i``.</span>
+<span class="sd">        where f is the screening factor and λ is N_A &lt;σv&gt; for a</span>
+<span class="sd">        strong-mediated rate.</span>
+
+<span class="sd">        If ``screen_func`` is ``None``, then this derivative is only</span>
+<span class="sd">        non-zero if this term depends on nucleus ``y_i``.</span>
+
+<span class="sd">        If screening is used, then the composition derivative of the</span>
+<span class="sd">        screening function (via the plasma state) contributes to</span>
+<span class="sd">        the Jacobian term for all charged nuclei.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1914,20 +1941,49 @@
 <span class="sd">            one of the screening functions from :py:mod:`pynucastro.screening`</span>
 <span class="sd">            -- if provided, then the jacobian_term will include the</span>
 <span class="sd">            screening correction.</span>
+<span class="sd">        include_screening_comp_derivs : bool</span>
+<span class="sd">            do we include the derivatives of the screening factor with respect</span>
+<span class="sd">            to composition (via the plasma state).</span>
+
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        float</span>
 
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="n">y_i</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">reactants</span> <span class="ow">or</span> <span class="n">y_i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">not_in_ydot_term</span><span class="p">:</span>
-            <span class="k">return</span> <span class="mf">0.0</span>
+
+        <span class="n">J</span> <span class="o">=</span> <span class="mf">0.0</span>
 
         <span class="n">rho</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">rho</span>
         <span class="n">T</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">T</span>
         <span class="n">comp</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">comp</span>
 
         <span class="n">ymolar</span> <span class="o">=</span> <span class="n">comp</span><span class="o">.</span><span class="n">get_molar</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="p">(</span><span class="n">screen_func</span> <span class="ow">and</span> <span class="n">include_screening_comp_derivs</span> <span class="ow">and</span>
+            <span class="p">(</span><span class="n">nuc_pairs</span> <span class="o">:=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_effective_screening_pairs</span><span class="p">())):</span>
+            <span class="c1"># compute the ∂f/∂Y_i contribution via the plasma state</span>
+            <span class="n">plasma_state</span> <span class="o">=</span> <span class="n">make_plasma_state</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">rho</span><span class="p">,</span> <span class="n">comp</span><span class="p">,</span> <span class="n">compute_derivatives</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+            <span class="c1"># compute ∂ln(f)/∂Y_i</span>
+            <span class="n">dlogf_dY</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="k">for</span> <span class="n">n1</span><span class="p">,</span> <span class="n">n2</span> <span class="ow">in</span> <span class="n">nuc_pairs</span><span class="p">:</span>
+                <span class="n">scn_fac</span> <span class="o">=</span> <span class="n">make_screen_factors</span><span class="p">(</span><span class="n">n1</span><span class="p">,</span> <span class="n">n2</span><span class="p">)</span>
+                <span class="c1"># we get h = log(f)</span>
+                <span class="n">h</span> <span class="o">=</span> <span class="n">screen_func</span><span class="p">(</span><span class="n">plasma_state</span><span class="p">,</span> <span class="n">scn_fac</span><span class="p">)</span>
+                <span class="n">dlogf_dY</span> <span class="o">+=</span> <span class="n">y_i</span><span class="o">.</span><span class="n">Z</span> <span class="o">*</span> <span class="n">h</span><span class="o">.</span><span class="n">deriv</span><span class="o">.</span><span class="n">d1</span> <span class="o">+</span> <span class="n">y_i</span><span class="o">.</span><span class="n">Z</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">h</span><span class="o">.</span><span class="n">deriv</span><span class="o">.</span><span class="n">d2</span>
+
+            <span class="c1"># construct c ρ**n Y1**a Y2**b ... ∂f/∂Y_i λ</span>
+            <span class="n">J</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eval_full_rate</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">screen_func</span><span class="o">=</span><span class="n">screen_func</span><span class="p">,</span> <span class="n">y_molar</span><span class="o">=</span><span class="n">ymolar</span><span class="p">)</span> <span class="o">*</span> <span class="n">dlogf_dY</span>
+
+        <span class="k">if</span> <span class="n">y_i</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">reactants</span> <span class="ow">or</span> <span class="n">y_i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">not_in_ydot_term</span><span class="p">:</span>
+            <span class="c1"># there is no explicit derivative of the flux (aside from</span>
+            <span class="c1"># via the plasma state in the screening factor, if that</span>
+            <span class="c1"># exists, so exit early)</span>
+            <span class="k">return</span> <span class="n">J</span>
+
+        <span class="c1"># now compute the derivative of the flux aside from the</span>
+        <span class="c1"># screening factor</span>
 
         <span class="c1"># composition dependence</span>
         <span class="n">Y_term</span> <span class="o">=</span> <span class="mf">1.0</span>
@@ -1958,7 +2014,7 @@
         <span class="n">rate_eval</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">rho</span><span class="o">=</span><span class="n">rho</span><span class="p">,</span> <span class="n">comp</span><span class="o">=</span><span class="n">comp</span><span class="p">,</span>
                               <span class="n">screen_func</span><span class="o">=</span><span class="n">screen_func</span><span class="p">)</span>
 
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">prefactor</span> <span class="o">*</span> <span class="n">dens_term</span> <span class="o">*</span> <span class="n">y_e_term</span> <span class="o">*</span> <span class="n">Y_term</span> <span class="o">*</span> <span class="n">rate_eval</span></div>
+        <span class="k">return</span> <span class="n">J</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">prefactor</span> <span class="o">*</span> <span class="n">dens_term</span> <span class="o">*</span> <span class="n">y_e_term</span> <span class="o">*</span> <span class="n">Y_term</span> <span class="o">*</span> <span class="n">rate_eval</span></div>
 </div>
 
 
