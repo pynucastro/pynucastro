@@ -210,8 +210,7 @@ from pynucastro.rates import (ApproximateRate, BranchedRate, DerivedRate,
                               FFNLibrary, LangankeLibrary, Library,
                               ModifiedRate, OdaLibrary, PruetFullerLibrary,
                               Rate, RateFilter, ReacLibLibrary, StarLibLibrary,
-                              SuzukiLibrary, TabularWeakLibrary,
-                              Tfactors, ThermoState,
-                              full_library, load_rate)
+                              SuzukiLibrary, TabularWeakLibrary, Tfactors,
+                              ThermoState, full_library, load_rate)
 from pynucastro.reduction import drgep, sens_analysis
 from pynucastro.screening import make_plasma_state, make_screen_factors
