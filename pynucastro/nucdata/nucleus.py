@@ -561,11 +561,16 @@ def get_all_nuclei():
     return nuc_list
 
 
-def _add_squares(ax, nuclei, width, color='black'):
+def _add_squares(ax, nuclei, width, color='black', hatch=None, background_color='white'):
+    if not isinstance(background_color, list):
+        background_color = [background_color]*len(nuclei)
     patchlist = []
-    for n in nuclei:
-        patchlist.append(mpl.patches.Rectangle((n.Z-width/2, n.N-width/2), width, width, fill=True))
-    ax.add_collection(mpl.collections.PatchCollection(patchlist, color=color))
+    for n, b in zip(nuclei, background_color):
+        if hatch is not None:
+            patchlist.append(mpl.patches.Rectangle((n.Z-width/2, n.N-width/2), width, width, fill=True, facecolor=b, edgecolor=color))
+        else:
+            patchlist.append(mpl.patches.Rectangle((n.Z-width/2, n.N-width/2), width, width, fill=True, color=color))
+    ax.add_collection(mpl.collection.PatchCollection(patchlist, match_original=True, hatch=hatch))
 
 
 def nuclei_plot_segre(nuclei, zoom=True, title=None, outfile=None):
