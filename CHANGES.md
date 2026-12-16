@@ -15,8 +15,12 @@
 
   * `NSENetwork` :
 
+    * Table generation is now parallelized (#1667)
+
   * `PythonNetwork` / `RateCollection` / general network changes :
 
+    * All network Jacobians now include screening derivs with respect
+      to composition (#1616)
     * `PythonNetwork` now uses a `rates[]` array in `RateEval` (#1639)
     * store `log_scor` in `RateEval` in `PythonNetwork` (#1658)
 
