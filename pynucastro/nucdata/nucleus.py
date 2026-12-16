@@ -633,27 +633,19 @@ def nuclei_plot_segre(nuclei, approx_nuclei=None, inert_nuclei=None, zoom=True, 
     ax.set_ylabel('N (neutrons)')
     
     if title is not None:
-        fig.suptitle(title)
+        ax.set_title(title)
 
     mpl.pyplot.tight_layout()
 
-    legend_marker_size = 12
     handles = ([
-        mpl.lines.Line2D([0], [0], markerfacecolor=color_select, label='Nuclei in selection',
-                      marker='s', markersize=legend_marker_size, ls='', markeredgewidth=0)
+        mpl.patches.Patch(label='Nuclei in selection', fill=True, color=color_select)
     ] if len(nuclei) > 0 else []) + ([
-        mpl.lines.Line2D([0], [0], markerfacecolor='white', label='Approximated-out nuclei',
-                      markeredgecolor=color_select, hatch='xx',
-                      marker='s', markersize=legend_marker_size, ls='', markeredgewidth=0)
+        mpl.patches.Patch(label='Approximated-out nuclei', fill=True, edgecolor=color_select, facecolor='white', hatch='xx')
     ] if approx_nuclei is not None else []) + ([
-        mpl.lines.Line2D([0], [0], markerfacecolor='white', label='Inert nuclei',
-                      markeredgecolor=color_select, hatch='..',
-                      marker='s', markersize=legend_marker_size, ls='', markeredgewidth=0)
+        mpl.patches.Patch(label='Inert nuclei', fill=True, edgecolor=color_select, facecolor='white', hatch='..')
     ] if inert_nuclei is not None else []) + [
-        mpl.lines.Line2D([0], [0], markerfacecolor=color_stable, label='Stable',
-                      marker='s', markersize=legend_marker_size, ls='', markeredgewidth=0),
-        mpl.lines.Line2D([0], [0], markerfacecolor=color_unstab, label='Unstable',
-                      marker='s', markersize=legend_marker_size, ls='', markeredgewidth=0),
+        mpl.patches.Patch(label='Stable', fill=True, color=color_stable),
+        mpl.patches.Patch(label='Unstable', fill=True, color=color_unstab),
     ]
     ax.legend(handles=handles, loc='lower right', frameon=False)
 
