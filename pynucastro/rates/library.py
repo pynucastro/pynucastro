@@ -9,13 +9,12 @@ import copy
 import inspect
 import io
 import re
-import warnings
 from itertools import islice
 from os import walk
 from pathlib import Path
 
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 
 from pynucastro.nucdata import Nucleus, UnsupportedNucleus
 from pynucastro.rates import alternate_rates
@@ -1111,7 +1110,7 @@ class TabularWeakLibrary(Library):
         # classify all tabular weak rates via its source
         weaktab_dict = collections.defaultdict(list)
         for r in self.get_rates():
-                weaktab_dict[r.src].append(r)
+            weaktab_dict[r.src].append(r)
 
         # dictionary to give better label names
         label_dict = {"ffn": "FFN",
