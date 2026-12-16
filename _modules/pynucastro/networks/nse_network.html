@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pynucastro.networks.nse_network &#8212; pynucastro 3.2.0.post25+g8eabfad9f documentation</title>
+    <title>pynucastro.networks.nse_network &#8212; pynucastro 3.2.0.post26+ga983b0826 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../_static/documentation_options.js?v=512fd437"></script>
+    <script src="../../../_static/documentation_options.js?v=6e47137d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -542,6 +542,7 @@
 
 <span class="sd">"""</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -549,10 +550,13 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pynucastro._version</span><span class="w"> </span><span class="kn">import</span> <span class="n">version</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pynucastro.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">constants</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pynucastro.mpi_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">mpi_importer</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pynucastro.networks.rate_collection</span><span class="w"> </span><span class="kn">import</span> <span class="n">RateCollection</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pynucastro.nucdata</span><span class="w"> </span><span class="kn">import</span> <span class="n">Composition</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pynucastro.rates</span><span class="w"> </span><span class="kn">import</span> <span class="n">TabularWeakRate</span><span class="p">,</span> <span class="n">ThermoState</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pynucastro.screening</span><span class="w"> </span><span class="kn">import</span> <span class="n">NseState</span><span class="p">,</span> <span class="n">potekhin_1998</span>
+
+<span class="n">MPI</span> <span class="o">=</span> <span class="n">mpi_importer</span><span class="p">()</span>
 
 
 <div class="viewcode-block" id="NSETableEntry">
@@ -888,9 +892,9 @@
 
 <div class="viewcode-block" id="NSENetwork.generate_table">
 <a class="viewcode-back" href="../../../pynucastro.networks.nse_network.html#pynucastro.networks.nse_network.NSENetwork.generate_table">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">generate_table</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rho_values</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">T_values</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">Ye_values</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate_table</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rho_values</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">T_values</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">Ye_values</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span>
                        <span class="n">comp_reduction_func</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-                       <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">outfile</span><span class="o">=</span><span class="s2">"nse.tbl"</span><span class="p">):</span>
+                       <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">use_mpi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">outfile</span><span class="o">=</span><span class="s2">"nse.tbl"</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Generate a table of NSE properties.  For every combination</span>
 <span class="sd">        of density, temperature, and Ye, we solve for the NSE state</span>
 <span class="sd">        and output composition properties to a file.</span>
@@ -908,24 +912,49 @@
 <span class="sd">            a new ``Composition`` representing a reduced set of nuclei.</span>
 <span class="sd">        verbose : bool</span>
 <span class="sd">            output progress on creating the table as we go along</span>
+<span class="sd">        use_mpi : bool</span>
+<span class="sd">            Whether to parallelize the solution of each NSE state over</span>
+<span class="sd">            density and electron fraction, using MPI. Pass in ``True``</span>
+<span class="sd">            if you will run with mpirun</span>
 <span class="sd">        outfile : str</span>
 <span class="sd">            filename for the NSE table output</span>
 
 <span class="sd">        """</span>
 
+        <span class="k">if</span> <span class="n">use_mpi</span><span class="p">:</span>
+            <span class="n">comm</span> <span class="o">=</span> <span class="n">MPI</span><span class="o">.</span><span class="n">COMM_WORLD</span>
+            <span class="n">MPI_N</span> <span class="o">=</span> <span class="n">comm</span><span class="o">.</span><span class="n">Get_size</span><span class="p">()</span>
+            <span class="n">MPI_rank</span> <span class="o">=</span> <span class="n">comm</span><span class="o">.</span><span class="n">Get_rank</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">MPI_N</span> <span class="o">=</span> <span class="mi">1</span>
+            <span class="n">MPI_rank</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">rho_rank</span> <span class="o">=</span> <span class="n">MPI_rank</span>
+        <span class="n">rho_N</span> <span class="o">=</span> <span class="n">MPI_N</span>
+        <span class="n">ye_rank</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">ye_N</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">MPI_N</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">rho_values</span><span class="p">):</span>
+            <span class="n">rho_rank</span> <span class="o">=</span> <span class="n">MPI_rank</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">rho_values</span><span class="p">)</span>
+            <span class="n">rho_N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">rho_values</span><span class="p">)</span>
+            <span class="n">ye_rank</span> <span class="o">=</span> <span class="n">MPI_rank</span> <span class="o">//</span> <span class="nb">len</span><span class="p">(</span><span class="n">rho_values</span><span class="p">)</span>
+            <span class="n">ye_N</span> <span class="o">=</span> <span class="n">MPI_N</span> <span class="o">//</span> <span class="nb">len</span><span class="p">(</span><span class="n">rho_values</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">rho_rank</span> <span class="o">&lt;</span> <span class="n">MPI_N</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">rho_values</span><span class="p">):</span>
+                <span class="n">ye_N</span> <span class="o">+=</span> <span class="mi">1</span>
+
         <span class="c1"># initial guess</span>
         <span class="n">mu_p0</span> <span class="o">=</span> <span class="o">-</span><span class="mf">3.5</span>
         <span class="n">mu_n0</span> <span class="o">=</span> <span class="o">-</span><span class="mf">15.0</span>
 
-        <span class="c1"># arrays to cache the chemical potentials as mu_p(rho, Ye)</span>
-        <span class="n">mu_p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">rho_values</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">Ye_values</span><span class="p">)),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span> <span class="o">*</span> <span class="n">mu_p0</span>
-        <span class="n">mu_n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">rho_values</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">Ye_values</span><span class="p">)),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span> <span class="o">*</span> <span class="n">mu_n0</span>
-
         <span class="n">nse_states</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">T_values</span><span class="p">):</span>
-            <span class="k">for</span> <span class="n">irho</span><span class="p">,</span> <span class="n">rho</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">reversed</span><span class="p">(</span><span class="n">rho_values</span><span class="p">)):</span>
-                <span class="k">for</span> <span class="n">iye</span><span class="p">,</span> <span class="n">ye</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">reversed</span><span class="p">(</span><span class="n">Ye_values</span><span class="p">)):</span>
-                    <span class="n">initial_guess</span> <span class="o">=</span> <span class="p">(</span><span class="n">mu_p</span><span class="p">[</span><span class="n">irho</span><span class="p">,</span> <span class="n">iye</span><span class="p">],</span> <span class="n">mu_n</span><span class="p">[</span><span class="n">irho</span><span class="p">,</span> <span class="n">iye</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">irho</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rho_rank</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">rho_values</span><span class="p">),</span> <span class="n">rho_N</span><span class="p">):</span>
+            <span class="n">rho</span> <span class="o">=</span> <span class="n">rho_values</span><span class="p">[</span><span class="n">irho</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">iye</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ye_rank</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">Ye_values</span><span class="p">),</span> <span class="n">ye_N</span><span class="p">):</span>
+                <span class="n">ye</span> <span class="o">=</span> <span class="n">Ye_values</span><span class="p">[</span><span class="n">iye</span><span class="p">]</span>
+
+                <span class="n">mu_p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">mu_p0</span><span class="p">)</span>
+                <span class="n">mu_n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">mu_n0</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">T_values</span><span class="p">):</span>
+
+                    <span class="n">initial_guess</span> <span class="o">=</span> <span class="p">(</span><span class="n">mu_p</span><span class="p">,</span> <span class="n">mu_n</span><span class="p">)</span>
                     <span class="k">try</span><span class="p">:</span>
                         <span class="n">comp</span><span class="p">,</span> <span class="n">sol</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_comp_nse</span><span class="p">(</span><span class="n">rho</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">ye</span><span class="p">,</span> <span class="n">use_coulomb_corr</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                                                       <span class="n">init_guess</span><span class="o">=</span><span class="n">initial_guess</span><span class="p">,</span>
@@ -936,8 +965,8 @@
                                                       <span class="n">init_guess</span><span class="o">=</span><span class="n">initial_guess</span><span class="p">,</span>
                                                       <span class="n">return_sol</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-                    <span class="n">mu_p</span><span class="p">[</span><span class="n">irho</span><span class="p">,</span> <span class="n">iye</span><span class="p">]</span> <span class="o">=</span> <span class="n">sol</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-                    <span class="n">mu_n</span><span class="p">[</span><span class="n">irho</span><span class="p">,</span> <span class="n">iye</span><span class="p">]</span> <span class="o">=</span> <span class="n">sol</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+                    <span class="n">mu_p</span> <span class="o">=</span> <span class="n">sol</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="n">mu_n</span> <span class="o">=</span> <span class="n">sol</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 
                     <span class="c1"># get the dY/dt for just the weak rates</span>
                     <span class="n">state</span> <span class="o">=</span> <span class="n">ThermoState</span><span class="p">(</span><span class="n">rho</span><span class="o">=</span><span class="n">rho</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="n">T</span><span class="p">,</span> <span class="n">comp</span><span class="o">=</span><span class="n">comp</span><span class="p">)</span>
@@ -953,30 +982,38 @@
                     <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
                         <span class="nb">print</span><span class="p">(</span><span class="n">nse_states</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
 
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">outfile</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">of</span><span class="p">:</span>
+        <span class="n">nse_states</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">use_mpi</span><span class="p">:</span>
+            <span class="n">nse_states</span> <span class="o">=</span> <span class="n">comm</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">nse_states</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">MPI_rank</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">nse_states</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">heapq</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="o">*</span><span class="n">nse_states</span><span class="p">))</span>
+                <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">nse_states</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">rho_values</span><span class="p">)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">T_values</span><span class="p">)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">Ye_values</span><span class="p">)</span>
 
-            <span class="c1"># write the header</span>
-            <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"# NSE table generated by pynucastro </span><span class="si">{</span><span class="n">version</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-            <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"# original NSENetwork had </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">unique_nuclei</span><span class="p">)</span><span class="si">}</span><span class="s2"> nuclei</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-            <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"#</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-            <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"# </span><span class="si">{</span><span class="s1">'log10(rho)'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'log10(T)'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'Ye'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
-            <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Abar'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'&lt;B/A&gt;'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'dYe/dt'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'dAbar/dt'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'d&lt;B/A&gt;/dt'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'e_nu'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">MPI_rank</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">outfile</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">of</span><span class="p">:</span>
 
-            <span class="k">if</span> <span class="n">nse_states</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">X</span><span class="p">:</span>
-                <span class="k">for</span> <span class="n">nuc</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">nse_states</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                    <span class="n">_tmp</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"X(</span><span class="si">{</span><span class="n">nuc</span><span class="si">}</span><span class="s2">)"</span>
-                    <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_tmp</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
+                <span class="c1"># write the header</span>
+                <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"# NSE table generated by pynucastro </span><span class="si">{</span><span class="n">version</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"# original NSENetwork had </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">unique_nuclei</span><span class="p">)</span><span class="si">}</span><span class="s2"> nuclei</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"#</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"# </span><span class="si">{</span><span class="s1">'log10(rho)'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'log10(T)'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'Ye'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
+                <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Abar'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'&lt;B/A&gt;'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'dYe/dt'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'dAbar/dt'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'d&lt;B/A&gt;/dt'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'e_nu'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
 
-            <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">nse_states</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">X</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">nuc</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">nse_states</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                        <span class="n">_tmp</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"X(</span><span class="si">{</span><span class="n">nuc</span><span class="si">}</span><span class="s2">)"</span>
+                        <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_tmp</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
 
-            <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">nse_states</span><span class="p">):</span>
-                <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">rho</span><span class="p">)</span><span class="si">:</span><span class="s2">15.10f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="si">:</span><span class="s2">15.10f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">Ye</span><span class="si">:</span><span class="s2">15.10f</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
-                <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">abar</span><span class="si">:</span><span class="s2">15.10f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">bea</span><span class="si">:</span><span class="s2">15.10f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">dYedt</span><span class="si">:</span><span class="s2">15.8g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">dabardt</span><span class="si">:</span><span class="s2">15.8g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">dbeadt</span><span class="si">:</span><span class="s2">15.8g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">enu</span><span class="si">:</span><span class="s2">15.8g</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
+                <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
 
-                <span class="k">if</span> <span class="n">entry</span><span class="o">.</span><span class="n">X</span><span class="p">:</span>
-                    <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                        <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">val</span><span class="si">:</span><span class="s2">15.10g</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
-                <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span></div>
+                <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">nse_states</span><span class="p">:</span>
+                    <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">rho</span><span class="p">)</span><span class="si">:</span><span class="s2">15.10f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="si">:</span><span class="s2">15.10f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">Ye</span><span class="si">:</span><span class="s2">15.10f</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
+                    <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">abar</span><span class="si">:</span><span class="s2">15.10f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">bea</span><span class="si">:</span><span class="s2">15.10f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">dYedt</span><span class="si">:</span><span class="s2">15.8g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">dabardt</span><span class="si">:</span><span class="s2">15.8g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">dbeadt</span><span class="si">:</span><span class="s2">15.8g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">enu</span><span class="si">:</span><span class="s2">15.8g</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
+
+                    <span class="k">if</span> <span class="n">entry</span><span class="o">.</span><span class="n">X</span><span class="p">:</span>
+                        <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                            <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">val</span><span class="si">:</span><span class="s2">15.10g</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
+                    <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span></div>
 </div>
 
 </pre></div>
