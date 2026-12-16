@@ -2631,7 +2631,7 @@ class RateCollection:
         matplotlib.figure.Figure
 
         """
-        nuclei_plot_segre(self.unique_nuclei, zoom=zoom, title=title, outfile=outfile)
+        nuclei_plot_segre(self.unique_nuclei, approx_nuclei=self.approx_nuclei, inert_nuclei=self.inert_nuclei, zoom=zoom, title=title, outfile=outfile)
 
     @need_state
     def plot_jacobian(self, state, *,
