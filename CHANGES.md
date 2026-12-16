@@ -1,5 +1,72 @@
 # Changelog
 
+## 3.3.0
+
+  * `AmrexAstroCxxNetwork` / `SimpleCxxNetwork` / `FortranNetwork` /
+    `BaseCxxNetwork` :
+
+    * skip ∂λ_weak / ∂Y_e Jacobian correction when it is zero (#1638)
+    * add autodiff for screening to `SimpleCxxNetwork` (#1656)
+    * update fundamental constants in `SimpleCxxNetwork` and
+      `FortranNetwork` (#1659)
+    * store `network_summary()` in `pynucastro-info.txt` (#1660)
+    * don't interpolate gamma in C++ tabular rates if it is not
+      provided (#1663)
+
+  * `NSENetwork` :
+
+    * Table generation is now parallelized (#1667)
+
+  * `PythonNetwork` / `RateCollection` / general network changes :
+
+    * All network Jacobians now include screening derivs with respect
+      to composition (#1616)
+    * `PythonNetwork` now uses a `rates[]` array in `RateEval` (#1639)
+    * store `log_scor` in `RateEval` in `PythonNetwork` (#1658)
+
+  * `Library` :
+
+  * `ApproximateRate` / `ModifiedRate` / `BranchedRate` / `BetaLimitedRate` :
+
+    * `ModifiedRate`: propagate more function arguments from
+      `original_rate` (#1644)
+    * fix derivative in C++ `Yp_pa` approximation (#1665)
+
+  * general rate changes:
+
+    * make `_rate_name_to_nuc` more flexible (#1647)
+    * sync `ReacLibRate.plot()` and `TemperatureTabularRate.plot()`
+      (#1661)
+
+  * nuclei / screening / partition functions:
+
+    * setup `Composition` from dictionaries (#1626)
+
+  * EOS:
+
+  * git / project infrastructure:
+
+    * also build website / docs when we push a tag (#1636)
+    * test only latest 2 versions of python on linux and 1 on Mac
+      (#1648)
+    * only build the docs test if something in `docs/*` changes
+      (#1649)
+    * disable some CPU features in CI (#1650)
+    * docs / linkcheck don't need `fetch-depth: 0` (#1664)
+    * fix issues from pylint update (#1671)
+
+  * documentation:
+
+    * add URL to latest citation (#1652)
+    * add author info to docs (#1662)
+
+  * testing:
+
+  * helper functionality:
+
+    * add python `autodiff` module (#1633, #1653)
+    * add `network_type="nse"` to `network_helper` (#1657)
+
 ## 3.2.0
 
   * `AmrexAstroCxxNetwork` / `SimpleCxxNetwork` / `FortranNetwork` /
