@@ -1,8 +1,9 @@
 """Classes and methods to interface with files storing rate data."""
 
-import matplotlib as mpl
 import re
 from pathlib import Path
+
+import matplotlib as mpl
 
 from pynucastro.constants import constants
 from pynucastro.nucdata.elements import PeriodicTable, UnidentifiedElement
@@ -631,7 +632,7 @@ def nuclei_plot_segre(nuclei, approx_nuclei=None, inert_nuclei=None, zoom=True, 
     ax.set_ylim(-2, max_N + 4)
     ax.set_xlabel('Z (protons)')
     ax.set_ylabel('N (neutrons)')
-    
+
     if title is not None:
         ax.set_title(title)
 
