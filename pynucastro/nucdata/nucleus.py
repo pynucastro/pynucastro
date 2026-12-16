@@ -609,11 +609,11 @@ def nuclei_plot_segre(nuclei, approx_nuclei=None, inert_nuclei=None, zoom=True, 
     isotopes_all = [Nucleus.from_Z_A(Z, A) for A, Z in _mass_table.mass_diff]
     isotopes_stable = [Nucleus.from_Z_A(Z, A) for (A, Z), tau in _halflife_table.halflife.items() if tau == 'stable']
 
-    max_Z = max([nuc.Z for nuc in isotopes_all])
-    max_N = max([nuc.N for nuc in isotopes_all])
+    max_Z = max(nuc.Z for nuc in isotopes_all)
+    max_N = max(nuc.N for nuc in isotopes_all)
     if zoom and len(nuclei) > 0:
-        max_Z = max([nuc.Z for nuc in nuclei])
-        max_N = max([nuc.N for nuc in nuclei])
+        max_Z = max(nuc.Z for nuc in nuclei)
+        max_N = max(nuc.N for nuc in nuclei)
 
     fig, ax = mpl.pyplot.subplots(figsize=(10, 12))
 
