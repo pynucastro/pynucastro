@@ -70,8 +70,8 @@ class TableInterpolator:
         self.temp = self.data[0:self.table_temp_lines, TableIndex.T.value]
 
     def _get_logT_idx(self, logt0):
-        """Find the index into the temperatures such that T[i-1] < t0 <= T[i].
-        We return i-1 here, corresponding to the lower value.
+        """Find the index into the temperatures such that T[i] <= t0 < T[i+1].
+        We return i here, corresponding to the lower value.
 
         Note: we work in terms of log10()
 
@@ -87,11 +87,11 @@ class TableInterpolator:
         """
 
         max_idx = len(self.temp) - 1
-        return max(0, min(max_idx, np.searchsorted(self.temp, logt0)) - 1)
+        return max(0, min(max_idx, np.searchsorted(self.temp, logt0, side="right")) - 1)
 
     def _get_logrhoy_idx(self, logrhoy0):
-        """Return the index into rhoY such that rhoY[i-1] < rhoy0 <= rhoY[i].
-        We return i-1 here, corresponding to the lower value.
+        """Return the index into rhoY such that rhoY[i] <= rhoy0 < rhoY[i+1].
+        We return i here, corresponding to the lower value.
 
         Note: we work in terms of log10()
 
@@ -107,7 +107,7 @@ class TableInterpolator:
         """
 
         max_idx = len(self.rhoy) - 1
-        return max(0, min(max_idx, np.searchsorted(self.rhoy, logrhoy0)) - 1)
+        return max(0, min(max_idx, np.searchsorted(self.rhoy, logrhoy0, side="right")) - 1)
 
     def _rhoy_T_to_idx(self, irhoy, jtemp):
         """Given a pair (irhoy, jtemp) into the table, return the 1D
@@ -158,12 +158,6 @@ class TableInterpolator:
 
         """
 
-        if logT < self.temp.min() or logT > self.temp.max():
-            raise ValueError("temperature out of table bounds")
-
-        if logrhoy < self.rhoy.min() or logrhoy > self.rhoy.max():
-            raise ValueError("rhoy out of table bounds")
-
         # find the T and rhoY in the data table corresponding to the
         # lower left
 
@@ -189,8 +183,8 @@ class TableInterpolator:
         idx = self._rhoy_T_to_idx(irhoy+1, jT+1)
         f_ip1jp1 = self.data[idx, component]
 
-        u = (logrhoy - self.rhoy[irhoy]) / dlogrhoy
-        v = (logT - self.temp[jT]) / dlogT
+        u = ((min(max(logrhoy, self.rhoy.min()), self.rhoy.max())) - self.rhoy[irhoy]) / dlogrhoy
+        v = ((min(max(logT, self.temp.min()), self.temp.max())) - self.temp[jT]) / dlogT
 
         E = f_ij
         C = f_ijp1 - f_ij
@@ -220,11 +214,9 @@ class TableInterpolator:
 
         """
 
-        if logT < self.temp.min() or logT > self.temp.max():
-            raise ValueError("temperature out of table bounds")
-
+        # Interpolated rate should be constant outside the density table
         if logrhoy < self.rhoy.min() or logrhoy > self.rhoy.max():
-            raise ValueError("rhoy out of table bounds")
+            return 0.0
 
         # find the T and rhoY in the data table corresponding to the
         # lower left
