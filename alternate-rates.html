@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>alternate_rates &#8212; pynucastro 3.2.0.post26+ga983b0826 documentation</title>
+    <title>alternate_rates &#8212; pynucastro 3.2.0.post27+g0c9877ab4 documentation</title>
   
   
   
@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=6e47137d"></script>
+    <script src="_static/documentation_options.js?v=c32aa398"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -620,7 +620,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison-of-de-boer-et-al-12-mathrm-c-alpha-gamma-16-mathrm-o">Comparison of de Boer et al. <span class="math notranslate nohighlight">\({}^{12}\mathrm{C}(\alpha, \gamma){}^{16}\mathrm{O}\)</span></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison-with-reaclib">Comparison with ReacLib</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison-with-reaclib-and-starlib">Comparison with ReacLib and StarLib</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#using-alternate-rates-in-a-network">Using alternate rates in a network</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pure-reaclib">Pure ReacLib</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#swapping-in-deboer-rate">Swapping in DeBoer rate</a></li>
@@ -629,7 +629,7 @@
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison-of-iliadis-et-al-2022-16-mathrm-o-p-gamma-17-mathrm-f">Comparison of Iliadis et al. 2022 <span class="math notranslate nohighlight">\({}^{16}\mathrm{O}(p,\gamma){}^{17}\mathrm{F}\)</span></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Comparison with ReacLib</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Comparison with ReacLib and StarLib</a></li>
 </ul>
 </li>
 </ul>
@@ -694,6 +694,27 @@ subclassing the <a class="reference internal" href="pynucastro.rates.temperature
 </div>
 </div>
 <p>This comes from the NACRE II compilation of rates.</p>
+<p>Then we can look at the StarLib version</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sl</span> <span class="o">=</span> <span class="n">pyna</span><span class="o">.</span><span class="n">StarLibLibrary</span><span class="p">()</span>
+<span class="n">c12_sl</span> <span class="o">=</span> <span class="n">sl</span><span class="o">.</span><span class="n">get_rate_by_name</span><span class="p">(</span><span class="s2">"c12(a,g)o16"</span><span class="p">)</span>
+<span class="n">c12_sl</span><span class="o">.</span><span class="n">source</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'Label': 'ku02',
+ 'Author': 'Kunz et al.',
+ 'Title': 'Astrophysical Reaction Rate of 12C(&amp;alpha,&amp;gamma)16O',
+ 'Publisher': 'PRC 82, 065803',
+ 'Year': '2010',
+ 'URL': 'https://doi.org/10.1086/338384'}
+</pre></div>
+</div>
+</div>
+</div>
+<p>This comes from Kunz et al. 2010</p>
 <p>Now the DeBoer version.  This is available as <a class="reference internal" href="pynucastro.rates.alternate_rates.html#pynucastro.rates.alternate_rates.DeBoerC12agO16" title="pynucastro.rates.alternate_rates.DeBoerC12agO16"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DeBoerC12agO16</span></code></a>:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -717,9 +738,10 @@ subclassing the <a class="reference internal" href="pynucastro.rates.temperature
 </div>
 </div>
 </div>
-<section id="comparison-with-reaclib">
-<h3>Comparison with ReacLib<a class="headerlink" href="#comparison-with-reaclib" title="Link to this heading">#</a></h3>
-<p>Let’s plot a comparison of the rates</p>
+<section id="comparison-with-reaclib-and-starlib">
+<h3>Comparison with ReacLib and StarLib<a class="headerlink" href="#comparison-with-reaclib-and-starlib" title="Link to this heading">#</a></h3>
+<p>Let’s plot a comparison of the rates. The top panel shows rates normalized by the <code class="docutils literal notranslate"><span class="pre">deBoer</span></code> rate.
+The bottom panel shows the error between <code class="docutils literal notranslate"><span class="pre">ReacLib</span></code> and <code class="docutils literal notranslate"><span class="pre">StarLib</span></code> version.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -730,45 +752,51 @@ subclassing the <a class="reference internal" href="pynucastro.rates.temperature
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">Ts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="mf">7.5</span><span class="p">,</span> <span class="mf">9.5</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">Ts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">c12_sl</span><span class="o">.</span><span class="n">log_t9_data</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="mf">1e9</span><span class="p">),</span> <span class="mf">9.5</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
 
-<span class="n">r_rl</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">c12_rl</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="n">Ts</span><span class="p">])</span>
 <span class="n">r_deboer</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">c12_deboer</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="n">Ts</span><span class="p">])</span>
+<span class="n">r1_reaclib</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">c12_rl</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="n">Ts</span><span class="p">])</span>
+<span class="n">r1_starlib</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">c12_sl</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="n">Ts</span><span class="p">])</span>
 </pre></div>
 </div>
 </div>
 </div>
-<div class="cell tag_nbval-ignore-output docutils container">
+<div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">Ts</span><span class="p">,</span> <span class="n">r_rl</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"ReacLib"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">Ts</span><span class="p">,</span> <span class="n">r_deboer</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"deBoer"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"T"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$N_A\langle \sigma v\rangle$"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;matplotlib.legend.Legend at 0x79c74e806f90&gt;
-</pre></div>
-</div>
-<img alt="_images/c194ec874fa969dc202fb43e1f54c864c37ad8de3b476ed4643d13acac37d38a.png" src="_images/c194ec874fa969dc202fb43e1f54c864c37ad8de3b476ed4643d13acac37d38a.png" />
-</div>
-</div>
-<p>Here’s the relative difference</p>
-<div class="cell tag_nbval-ignore-output docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">Ts</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">((</span><span class="n">r_rl</span> <span class="o">-</span> <span class="n">r_deboer</span><span class="p">)</span> <span class="o">/</span> <span class="n">r_rl</span><span class="p">))</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"T"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"relative difference"</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">ax_err</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                                 <span class="n">gridspec_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"height_ratios"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="s2">"hspace"</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">})</span>
+
+<span class="c1"># Top panel</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">semilogx</span><span class="p">(</span><span class="n">Ts</span><span class="p">,</span> <span class="n">r1_reaclib</span> <span class="o">/</span> <span class="n">r_deboer</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"ReacLib: NACREII"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:blue"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">semilogx</span><span class="p">(</span><span class="n">Ts</span><span class="p">,</span> <span class="n">r1_starlib</span> <span class="o">/</span> <span class="n">r_deboer</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Starlib: Kunz02"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:red"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"deBoer"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$N_A\langle \sigma v\rangle$ / $N_A\langle \sigma v\rangle_{\mathrm</span><span class="si">{deBoer}</span><span class="s2">}$ "</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+
+<span class="c1"># Bot panel</span>
+<span class="n">rel_reaclib</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">r1_reaclib</span> <span class="o">-</span> <span class="n">r_deboer</span><span class="p">)</span> <span class="o">/</span> <span class="n">r_deboer</span>
+<span class="n">rel_starlib</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">r1_starlib</span> <span class="o">-</span> <span class="n">r_deboer</span><span class="p">)</span> <span class="o">/</span> <span class="n">r_deboer</span>
+
+<span class="n">ax_err</span><span class="o">.</span><span class="n">semilogx</span><span class="p">(</span><span class="n">Ts</span><span class="p">,</span> <span class="n">rel_reaclib</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"ReacLib"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:blue"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">ax_err</span><span class="o">.</span><span class="n">semilogx</span><span class="p">(</span><span class="n">Ts</span><span class="p">,</span> <span class="n">rel_starlib</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"StarLib"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:red"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="n">ax_err</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"T (K)"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<span class="n">ax_err</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Abs. Err."</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<span class="n">ax_err</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">ax_err</span><span class="p">):</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">minorticks_on</span><span class="p">()</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">top</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                  <span class="n">left</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                  <span class="n">direction</span><span class="o">=</span><span class="s2">"in"</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span>
+                  <span class="n">labelsize</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/b56395cdd5f2fa5df3f39195b5f135cbcb2be429503dedf8b2547c51e9bc3053.png" src="_images/b56395cdd5f2fa5df3f39195b5f135cbcb2be429503dedf8b2547c51e9bc3053.png" />
+<img alt="_images/837f54fb2a7475ae48cfb6f812f0ce356f9506cd1e8f192f533f115c6927f5f4.png" src="_images/837f54fb2a7475ae48cfb6f812f0ce356f9506cd1e8f192f533f115c6927f5f4.png" />
 </div>
 </div>
 </section>
@@ -887,6 +915,26 @@ use the median value of the rate.</p>
 </div>
 </div>
 <p>We see that the ReacLib version of the rate is from an earlier work, Iliadis et al. 2008.</p>
+<p>Then we’ll get the StarLib version</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">o16_sl</span> <span class="o">=</span> <span class="n">sl</span><span class="o">.</span><span class="n">get_rate_by_name</span><span class="p">(</span><span class="s2">"o16(p,g)f17"</span><span class="p">)</span>
+<span class="n">o16_sl</span><span class="o">.</span><span class="n">source</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'Label': 'mc10',
+ 'Author': 'C. Iliadis et al.',
+ 'Title': 'Charged-particle thermonuclear reaction rates: II. Tables and graphs of reaction rates and probability density functions',
+ 'Publisher': 'NPA 841, 31',
+ 'Year': '2010',
+ 'URL': 'https://doi.org/10.1016/j.nuclphysa.2010.04.009'}
+</pre></div>
+</div>
+</div>
+</div>
+<p>We see that the <code class="docutils literal notranslate"><span class="pre">StarLib</span></code> version of the rate is from a more recent work, Iliadis et al. 2010</p>
 <p>Now we’ll get the new version of the rate</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -985,30 +1033,54 @@ use the median value of the rate.</p>
 </div>
 </div>
 <section id="id3">
-<h3>Comparison with ReacLib<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<h3>Comparison with ReacLib and StarLib<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">Ts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">o16_iliadis</span><span class="o">.</span><span class="n">table_Tmin</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">o16_iliadis</span><span class="o">.</span><span class="n">table_Tmax</span><span class="p">),</span> <span class="mi">100</span><span class="p">)</span>
-<span class="n">r_rl</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">o16_rl</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="n">Ts</span><span class="p">])</span>
-<span class="n">r_iliadis</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">o16_iliadis</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="n">Ts</span><span class="p">])</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">Ts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">o16_sl</span><span class="o">.</span><span class="n">log_t9_data</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="mf">1e9</span><span class="p">),</span> <span class="mf">9.5</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
 
-<span class="n">err</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">r_rl</span> <span class="o">-</span> <span class="n">r_iliadis</span><span class="p">)</span> <span class="o">/</span> <span class="n">r_rl</span>
+<span class="n">r_iliadis</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">o16_iliadis</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="n">Ts</span><span class="p">])</span>
+<span class="n">r2_reaclib</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">o16_rl</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="n">Ts</span><span class="p">])</span>
+<span class="n">r2_starlib</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">o16_sl</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="n">Ts</span><span class="p">])</span>
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">Ts</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"T"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"relative difference"</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">ax_err</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                                 <span class="n">gridspec_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"height_ratios"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="s2">"hspace"</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">})</span>
+
+<span class="c1"># Top panel</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">semilogx</span><span class="p">(</span><span class="n">Ts</span><span class="p">,</span> <span class="n">r2_reaclib</span> <span class="o">/</span> <span class="n">r_iliadis</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"ReacLib: Iliadis08"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:blue"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">semilogx</span><span class="p">(</span><span class="n">Ts</span><span class="p">,</span> <span class="n">r2_starlib</span> <span class="o">/</span> <span class="n">r_iliadis</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"StarLib: Iliadis10"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:red"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Iliadis22"</span><span class="p">)</span>
+
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$N_A\langle \sigma v\rangle$ / $N_A\langle \sigma v\rangle_{\mathrm</span><span class="si">{Iliadis22}</span><span class="s2">}$ "</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+
+<span class="c1"># Bot panel</span>
+<span class="n">rel_reaclib</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">r2_reaclib</span> <span class="o">-</span> <span class="n">r_iliadis</span><span class="p">)</span> <span class="o">/</span> <span class="n">r_iliadis</span>
+<span class="n">rel_starlib</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">r2_starlib</span> <span class="o">-</span> <span class="n">r_iliadis</span><span class="p">)</span> <span class="o">/</span> <span class="n">r_iliadis</span>
+
+<span class="n">ax_err</span><span class="o">.</span><span class="n">semilogx</span><span class="p">(</span><span class="n">Ts</span><span class="p">,</span> <span class="n">rel_reaclib</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"ReacLib"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:blue"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">ax_err</span><span class="o">.</span><span class="n">semilogx</span><span class="p">(</span><span class="n">Ts</span><span class="p">,</span> <span class="n">rel_starlib</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"StarLib"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:red"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="n">ax_err</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"T (K)"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<span class="n">ax_err</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Abs. Err."</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<span class="n">ax_err</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">ax_err</span><span class="p">):</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">minorticks_on</span><span class="p">()</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">top</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                  <span class="n">left</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                  <span class="n">direction</span><span class="o">=</span><span class="s2">"in"</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span>
+                  <span class="n">labelsize</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/6f948c933a1a7ad1a58d887e06ce24ce49ee9227561df2ceed9a6c39cab4f5a0.png" src="_images/6f948c933a1a7ad1a58d887e06ce24ce49ee9227561df2ceed9a6c39cab4f5a0.png" />
+<img alt="_images/67e2dad73ec4a6af71b321236b4738ea6d48c0788ec2fed4d54f8dadda8175b3.png" src="_images/67e2dad73ec4a6af71b321236b4738ea6d48c0788ec2fed4d54f8dadda8175b3.png" />
 </div>
 </div>
 <p>We see that the maximum difference is about 5%</p>
@@ -1064,7 +1136,7 @@ use the median value of the rate.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison-of-de-boer-et-al-12-mathrm-c-alpha-gamma-16-mathrm-o">Comparison of de Boer et al. <span class="math notranslate nohighlight">\({}^{12}\mathrm{C}(\alpha, \gamma){}^{16}\mathrm{O}\)</span></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison-with-reaclib">Comparison with ReacLib</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison-with-reaclib-and-starlib">Comparison with ReacLib and StarLib</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#using-alternate-rates-in-a-network">Using alternate rates in a network</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pure-reaclib">Pure ReacLib</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#swapping-in-deboer-rate">Swapping in DeBoer rate</a></li>
@@ -1073,7 +1145,7 @@ use the median value of the rate.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison-of-iliadis-et-al-2022-16-mathrm-o-p-gamma-17-mathrm-f">Comparison of Iliadis et al. 2022 <span class="math notranslate nohighlight">\({}^{16}\mathrm{O}(p,\gamma){}^{17}\mathrm{F}\)</span></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Comparison with ReacLib</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Comparison with ReacLib and StarLib</a></li>
 </ul>
 </li>
 </ul>
