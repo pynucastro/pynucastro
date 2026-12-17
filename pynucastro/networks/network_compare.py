@@ -560,11 +560,10 @@ class NetworkCompare:
         print(header)
         print("-" * len(header))
 
-        for nuc in self.ydots_py_inline:
+        for nuc, ref in self.ydots_py_inline.items():
             line = f" {nuc!s:5} "
             for key, ydots in data_headers.items():
                 val = ydots[nuc]
-                ref = self.ydots_py_inline[nuc]
                 if key == "py (inline)":
                     line += f"| {val:13.6g} "
                 else:
