@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>pynucastro.nucdata.nucleus module &#8212; pynucastro 3.2.0.post27+g0c9877ab4 documentation</title>
+    <title>pynucastro.nucdata.nucleus module &#8212; pynucastro 3.2.0.post28+g4bc5ad18c documentation</title>
   
   
   
@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=c32aa398"></script>
+    <script src="_static/documentation_options.js?v=48d6f99b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -648,6 +648,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.nucdata.nucleus.UnsupportedNucleus"><code class="docutils literal notranslate"><span class="pre">UnsupportedNucleus</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.nucdata.nucleus.get_all_nuclei"><code class="docutils literal notranslate"><span class="pre">get_all_nuclei()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.nucdata.nucleus.get_nuclei_in_range"><code class="docutils literal notranslate"><span class="pre">get_nuclei_in_range()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.nucdata.nucleus.nuclei_plot_segre"><code class="docutils literal notranslate"><span class="pre">nuclei_plot_segre()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.nucdata.nucleus.parse_nuclei_group"><code class="docutils literal notranslate"><span class="pre">parse_nuclei_group()</span></code></a></li>
 </ul>
             </nav>
@@ -1033,6 +1034,30 @@ range 52 to 64</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="pynucastro.nucdata.nucleus.nuclei_plot_segre">
+<span class="sig-prename descclassname"><span class="pre">pynucastro.nucdata.nucleus.</span></span><span class="sig-name descname"><span class="pre">nuclei_plot_segre</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nuclei</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">approx_nuclei</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inert_nuclei</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zoom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outfile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pynucastro/nucdata/nucleus.html#nuclei_plot_segre"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynucastro.nucdata.nucleus.nuclei_plot_segre" title="Link to this definition">#</a></dt>
+<dd><p>Make a plot of the listed nuclei against a background of all
+known stable and unstable isotopes. This format was first published
+by Emilio Segrè in 1945.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nuclei</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>(</em><a class="reference internal" href="#pynucastro.nucdata.nucleus.Nucleus" title="pynucastro.nucdata.nucleus.Nucleus"><em>Nucleus</em></a><em>)</em>) – the isotopes to highlight on the chart. Passing an empty list
+shows the full Segrè chart</p></li>
+<li><p><strong>approx_nuclei</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>(</em><a class="reference internal" href="#pynucastro.nucdata.nucleus.Nucleus" title="pynucastro.nucdata.nucleus.Nucleus"><em>Nucleus</em></a><em>)</em>) – isotopes to color with an X hatching</p></li>
+<li><p><strong>inert_nuclei</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>(</em><a class="reference internal" href="#pynucastro.nucdata.nucleus.Nucleus" title="pynucastro.nucdata.nucleus.Nucleus"><em>Nucleus</em></a><em>)</em>) – isotopes to color with a dotted hatching</p></li>
+<li><p><strong>zoom</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – whether to center the chart on the highlighted elements only</p></li>
+<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – adds a title to the chart</p></li>
+<li><p><strong>outfile</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – outputs the chart to this file name</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.html#matplotlib.figure.Figure" title="(in Matplotlib v3.11.2)">matplotlib.figure.Figure</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="pynucastro.nucdata.nucleus.parse_nuclei_group">
 <span class="sig-prename descclassname"><span class="pre">pynucastro.nucdata.nucleus.</span></span><span class="sig-name descname"><span class="pre">parse_nuclei_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nstr</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pynucastro/nucdata/nucleus.html#parse_nuclei_group"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynucastro.nucdata.nucleus.parse_nuclei_group" title="Link to this definition">#</a></dt>
 <dd><p>Parse a string representing a group of nuclei, like “ni56-58,60”
@@ -1129,6 +1154,7 @@ element name followed by mass numbers, using “-” for a range and
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.nucdata.nucleus.UnsupportedNucleus"><code class="docutils literal notranslate"><span class="pre">UnsupportedNucleus</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.nucdata.nucleus.get_all_nuclei"><code class="docutils literal notranslate"><span class="pre">get_all_nuclei()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.nucdata.nucleus.get_nuclei_in_range"><code class="docutils literal notranslate"><span class="pre">get_nuclei_in_range()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.nucdata.nucleus.nuclei_plot_segre"><code class="docutils literal notranslate"><span class="pre">nuclei_plot_segre()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.nucdata.nucleus.parse_nuclei_group"><code class="docutils literal notranslate"><span class="pre">parse_nuclei_group()</span></code></a></li>
 </ul>
   </nav></div>

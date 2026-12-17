@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Plotting Examples &#8212; pynucastro 3.2.0.post27+g0c9877ab4 documentation</title>
+    <title>Plotting Examples &#8212; pynucastro 3.2.0.post28+g4bc5ad18c documentation</title>
   
   
   
@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=c32aa398"></script>
+    <script src="_static/documentation_options.js?v=48d6f99b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -629,6 +629,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#filters">Filters</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plotting-the-jacobian">Plotting the Jacobian</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plot-nuclides-on-a-grid">Plot nuclides on a grid</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plot-nuclides-on-a-segre-chart">Plot nuclides on a Segrè chart</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#network-chart">Network chart</a></li>
 </ul>
             </nav>
@@ -921,7 +922,7 @@ where</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/tmp/ipykernel_3730/521355089.py:4: DeprecationWarning: plot_jacobian(rho, T, comp, ...) is deprecated, use plot_jacobian(ThermoState(rho=rho, T=T, comp=comp,  ...) instead
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/tmp/ipykernel_3719/521355089.py:4: DeprecationWarning: plot_jacobian(rho, T, comp, ...) is deprecated, use plot_jacobian(ThermoState(rho=rho, T=T, comp=comp,  ...) instead
   fig = rc.plot_jacobian(rho, T, comp, rate_scaling=1.e10)
 </pre></div>
 </div>
@@ -1000,6 +1001,36 @@ where</p>
 </div>
 </div>
 </section>
+<section id="plot-nuclides-on-a-segre-chart">
+<h2>Plot nuclides on a Segrè chart<a class="headerlink" href="#plot-nuclides-on-a-segre-chart" title="Link to this heading">#</a></h2>
+<p>Nuclides may be visualized against a backdrop of all stable and unstable nuclides humanity has found or created. This is also done on a grid of Z vs. N in the style of Segrè 1945.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">nuc</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"p"</span><span class="p">,</span> <span class="s2">"he4"</span><span class="p">,</span> <span class="s2">"c12"</span><span class="p">,</span> <span class="s2">"o16"</span><span class="p">,</span> <span class="s2">"ne20"</span><span class="p">,</span> <span class="s2">"na23"</span><span class="p">,</span> <span class="s2">"mg24"</span><span class="p">,</span> <span class="s2">"al27"</span><span class="p">,</span> <span class="s2">"si28"</span><span class="p">,</span> <span class="s2">"p31"</span><span class="p">,</span> <span class="s2">"s32"</span><span class="p">,</span> <span class="s2">"cl35"</span><span class="p">,</span> <span class="s2">"ar36"</span><span class="p">,</span> <span class="s2">"k39"</span><span class="p">,</span> <span class="s2">"ca40"</span><span class="p">,</span> <span class="s2">"sc43"</span><span class="p">,</span> <span class="s2">"ti44"</span><span class="p">]</span>
+<span class="n">net</span> <span class="o">=</span> <span class="n">pyna</span><span class="o">.</span><span class="n">networks</span><span class="o">.</span><span class="n">helper</span><span class="o">.</span><span class="n">network_helper</span><span class="p">(</span><span class="n">nuc</span><span class="p">,</span> <span class="n">inert_nuclei</span><span class="o">=</span><span class="p">[</span><span class="s2">"ni56"</span><span class="p">])</span>
+
+<span class="n">net</span><span class="o">.</span><span class="n">make_CO_burning_approx</span><span class="p">(</span><span class="n">root_nuclei</span><span class="o">=</span><span class="s2">"C"</span><span class="p">)</span>
+<span class="n">net</span><span class="o">.</span><span class="n">make_CO_burning_approx</span><span class="p">(</span><span class="n">root_nuclei</span><span class="o">=</span><span class="s2">"O"</span><span class="p">)</span>
+<span class="n">net</span><span class="o">.</span><span class="n">make_CO_burning_approx</span><span class="p">(</span><span class="n">root_nuclei</span><span class="o">=</span><span class="s2">"CO"</span><span class="p">)</span>
+<span class="n">net</span><span class="o">.</span><span class="n">remove_nuclei</span><span class="p">([</span><span class="s2">"na23"</span><span class="p">,</span> <span class="s2">"al27"</span><span class="p">,</span> <span class="s2">"p31"</span><span class="p">])</span>
+
+<span class="n">net</span><span class="o">.</span><span class="n">make_ap_pg_approx</span><span class="p">(</span><span class="n">intermediate_nuclei</span><span class="o">=</span><span class="p">[</span><span class="s2">"cl35"</span><span class="p">,</span> <span class="s2">"k39"</span><span class="p">,</span> <span class="s2">"sc43"</span><span class="p">])</span>
+<span class="n">net</span><span class="o">.</span><span class="n">remove_nuclei</span><span class="p">([</span><span class="s2">"cl35"</span><span class="p">,</span> <span class="s2">"k39"</span><span class="p">,</span> <span class="s2">"sc43"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">net</span><span class="o">.</span><span class="n">plot_segre</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s1">'Nuclei in My Network'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/241071f297acae01a857217bfd3830f96a78302e2bbba2321f745ee078140d92.png" src="_images/241071f297acae01a857217bfd3830f96a78302e2bbba2321f745ee078140d92.png" />
+</div>
+</div>
+</section>
 <section id="network-chart">
 <h2>Network chart<a class="headerlink" href="#network-chart" title="Link to this heading">#</a></h2>
 <p>A network chart shows how each rate affects each nucleus.  This is produced using <a class="reference internal" href="pynucastro.networks.rate_collection.html#pynucastro.networks.rate_collection.RateCollection.plot_network_chart" title="pynucastro.networks.rate_collection.RateCollection.plot_network_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_network_chart</span></code></a>.</p>
@@ -1010,7 +1041,7 @@ where</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/tmp/ipykernel_3730/1870448911.py:1: DeprecationWarning: plot_network_chart(rho, T, comp, ...) is deprecated, use plot_network_chart(ThermoState(rho=rho, T=T, comp=comp,  ...) instead
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/tmp/ipykernel_3719/1870448911.py:1: DeprecationWarning: plot_network_chart(rho, T, comp, ...) is deprecated, use plot_network_chart(ThermoState(rho=rho, T=T, comp=comp,  ...) instead
   fig = rc.plot_network_chart(rho, T, comp)
 </pre></div>
 </div>
@@ -1077,6 +1108,7 @@ where</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#filters">Filters</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plotting-the-jacobian">Plotting the Jacobian</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plot-nuclides-on-a-grid">Plot nuclides on a grid</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plot-nuclides-on-a-segre-chart">Plot nuclides on a Segrè chart</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#network-chart">Network chart</a></li>
 </ul>
   </nav></div>
