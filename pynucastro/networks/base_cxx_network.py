@@ -4,12 +4,13 @@ comprised of the rates that are passed in.
 
 """
 
-
+import io
 import itertools
 import re
 import sys
 import textwrap
 from abc import ABC, abstractmethod
+from contextlib import redirect_stdout
 from pathlib import Path
 
 import numpy as np
@@ -96,6 +97,10 @@ class BaseCxxNetwork(ABC, RateCollection):
         self.dtype = "double"
         self.array_namespace = ""
 
+        # Composition partials stored alongside the screening temperature partial.
+        self.do_comp_screening_derivs = True
+        self.screening_derivatives = ()
+
         # a dictionary of functions to call to handle specific parts
         # of the C++ template
         self.ftags = {}
@@ -111,6 +116,7 @@ class BaseCxxNetwork(ABC, RateCollection):
         self.ftags['<declare_tables>'] = self._declare_tables
         self.ftags['<temp_table_data>'] = self._temp_table_data
         self.ftags['<ydot>'] = self._ydot
+        self.ftags['<ydot_weak_screening>'] = self._ydot_weak_screening
         self.ftags['<ydot_weak>'] = self._ydot_weak
         self.ftags['<jacnuc>'] = self._jacnuc
         self.ftags['<rate_struct>'] = self._rate_struct
@@ -129,6 +135,7 @@ class BaseCxxNetwork(ABC, RateCollection):
         self.ftags['<declare_pf_cache_temp_index>'] = self._declare_pf_cache_temp_index
         self.ftags['<spin_state_cases>'] = self._fill_spin_state_cases
         self.ftags['<pynucastro_version>'] = self._fill_pynucastro_version
+        self.ftags['<network_summary>'] = self._fill_network_summary
         self.ftags['<num_starlib>'] = self._fill_num_starlib
         self.ftags['<starlib_random>'] = self._fill_starlib_random
         self.ftags['<starlib_func>'] = self._fill_starlib_func
@@ -300,11 +307,25 @@ class BaseCxxNetwork(ABC, RateCollection):
             # Insert a static assert (which will always pass) to require the
             # compiler to evaluate the screen factor at compile time.
             of.write(f'{self.indent*(n_indent+1)}static_assert(scn_fac.z1 == {float(n1.Z)}_rt);\n')
-            of.write(f'{self.indent*(n_indent+1)}actual_log_screen(pstate, scn_fac, log_scor, dlog_scor_dT);\n')
+            if do_T_derivatives:
+                of.write(f'{self.indent*(n_indent+1)}if constexpr (std::is_same_v<T, rate_derivs_t>) {{\n')
+                if self.do_comp_screening_derivs:
+                    of.write(f'{self.indent*(n_indent+2)}actual_log_screen(pstate, scn_fac, log_scor, dlog_scor_dT, dlog_scor_dYe, dlog_scor_dS2);\n')
+                else:
+                    of.write(f'{self.indent*(n_indent+2)}actual_log_screen(pstate, scn_fac, log_scor, dlog_scor_dT);\n')
+
+                of.write(f'{self.indent*(n_indent+1)}}} else {{\n')
+                of.write(f'{self.indent*(n_indent+2)}actual_log_screen(pstate, scn_fac, log_scor, dlog_scor_dT);\n')
+                of.write(f'{self.indent*(n_indent+1)}}}\n')
+            else:
+                of.write(f'{self.indent*(n_indent+1)}actual_log_screen(pstate, scn_fac, log_scor, dlog_scor_dT);\n')
             of.write(f'{self.indent*(n_indent+1)}rate_eval.log_screen(k_{n1}_{n2}) = log_scor;\n')
             if do_T_derivatives:
                 of.write(f'{self.indent*(n_indent+1)}if constexpr (std::is_same_v<T, rate_derivs_t>) {{\n')
                 of.write(f'{self.indent*(n_indent+2)}rate_eval.dlog_screen_dT(k_{n1}_{n2}) = dlog_scor_dT;\n')
+                if self.do_comp_screening_derivs:
+                    of.write(f'{self.indent*(n_indent+2)}rate_eval.dlog_screen_dYe(k_{n1}_{n2}) = dlog_scor_dYe;\n')
+                    of.write(f'{self.indent*(n_indent+2)}rate_eval.dlog_screen_dS2(k_{n1}_{n2}) = dlog_scor_dS2;\n')
                 of.write(f'{self.indent*(n_indent+1)}}}\n')
             of.write(f'{self.indent*n_indent}' + '}\n\n')
 
@@ -363,11 +384,20 @@ class BaseCxxNetwork(ABC, RateCollection):
         for r in self.tabular_rates:
             idnt = self.indent*n_indent
 
+            # is gamma stored? or just given the dummy -100 value?
+            has_gamma = "true"
+
+            gamma = r.interpolator.data[:, TableIndex.GAMMA.value]
+            gmin = gamma.min()
+            gmax = gamma.max()
+            if gmin == gmax and gmin == -100.0:
+                has_gamma = "false"
+
             # only store the necessary subset of table data
             comps = [TableIndex.RATE, TableIndex.NU, TableIndex.GAMMA]
 
             of.write(f'{idnt}// {r.rid}\n')
-            of.write(f'{idnt}inline {self.gpu_device_specifier} table_t {r.table_index_name}_meta{{.ntemp={r.table_temp_lines}, .nrhoy={r.table_rhoy_lines}, .nvars={len(comps)}, .nheader={r.table_header_lines}}};\n')
+            of.write(f'{idnt}inline {self.gpu_device_specifier} table_t {r.table_index_name}_meta{{.ntemp={r.table_temp_lines}, .nrhoy={r.table_rhoy_lines}, .nvars={len(comps)}, .nheader={r.table_header_lines}, .has_gamma={has_gamma}}};\n')
 
             of.write(f'{idnt}inline {self.gpu_device_specifier} {self.array_namespace}Array1D<{self.dtype}, 1, {r.table_rhoy_lines}> {r.table_index_name}_rhoy{{{", ".join(str(v) for v in r.interpolator.rhoy)}}};\n')
             of.write(f'{idnt}inline {self.gpu_device_specifier} {self.array_namespace}Array1D<{self.dtype}, 1, {r.table_temp_lines}> {r.table_index_name}_temp{{{", ".join(str(v) for v in r.interpolator.temp)}}};\n')
@@ -501,8 +531,8 @@ class BaseCxxNetwork(ABC, RateCollection):
 
         return weak_rates
 
-    def _ydot_weak(self, n_indent, of):
-        # Writes ydot for weak reactions and computes corresponding neutrino loss term
+    def _ydot_weak_screening(self, n_indent, of):
+        # Writes the screening term evaluations for weak rates
 
         weak_rates = self._get_weak_rates()
 
@@ -518,6 +548,11 @@ class BaseCxxNetwork(ABC, RateCollection):
                                                    do_T_derivatives=False)
             of.write(f'{self.indent*n_indent}}}\n')
             of.write('#endif\n\n')
+
+    def _ydot_weak(self, n_indent, of):
+        # Writes ydot for weak reactions and computes corresponding neutrino loss term
+
+        weak_rates = self._get_weak_rates()
 
         # Compose and write ydot for all weak reactions
         if len(self.tabular_rates) > 0 or len(weak_rates) > 0:
@@ -576,7 +611,61 @@ class BaseCxxNetwork(ABC, RateCollection):
                     of.write(f"{self.indent*n_indent}jac.set({nj.cindex()}, {ni.cindex()}, scratch);\n\n")
                 else:
                     of.write(f"{self.indent*n_indent}jac.set({nj.cindex()}, {ni.cindex()}, 0.0);\n\n")
+            if self.do_comp_screening_derivs:
+                self._jacnuc_screening(n_indent, of, nj)
             of.write("\n")
+
+    def _jacnuc_screening(self, n_indent, of, nuc):
+        """Add screening composition derivatives to one molar Jacobian row.
+
+        The signed, screened flux includes the net stoichiometric coefficient.
+        Logarithmic derivatives add over all screening pairs of a rate.
+        """
+        contributions = []
+        for rate in self.rates:
+            # for approximate rates, we want to look at the effective
+            # screening pairs to capture the overall screening
+            # dependence.  This reduces to screening_pairs for regular
+            # rates.
+            if not rate.get_effective_screening_pairs():
+                continue
+            flux = self.symbol_rates.ydot_term_symbol(rate, nuc)
+            if flux is not None:
+                contributions.append((rate, flux))
+
+        if not contributions:
+            return
+
+        of.write("#ifdef SCREENING\n")
+        of.write(f"{self.indent*n_indent}{{\n")
+        indent = self.indent * (n_indent + 1)
+        of.write(f"{indent}// Screening dependence through Ye = sum(Z Y) and S2 = sum(Z^2 Y).\n")
+
+        of.write(f"{indent}{self.dtype} dscreen_ydot_dYe{{}};\n")
+        of.write(f"{indent}{self.dtype} dscreen_ydot_dS2{{}};\n")
+
+        for rate, flux in contributions:
+            flux_cxx = self._cxxify(sympy.cxxcode(flux, precision=15, standard="c++11"))
+            of.write(f"{indent}{{\n")
+            of.write(f"{indent}    const {self.dtype} flux = {flux_cxx};\n")
+
+            # we are storing d(log f)/dYe, where f is the screening
+            # factor, so the we can just multiply by the flux to get
+            # the derivative of the screening portion of the flux with
+            # respect to Ye, since dlogf = df/f, the screening factor
+            # cancels.
+            for variable in ("Ye", "S2"):
+                derivative = " + ".join(f"rate_eval.dlog_screen_d{variable}(k_{n1}_{n2})"
+                                        for n1, n2 in rate.get_effective_screening_pairs())
+                of.write(f"{indent}    dscreen_ydot_d{variable} += flux * ({derivative});\n")
+            of.write(f"{indent}}}\n")
+
+        of.write(f"{indent}for (int jcol = 1; jcol <= NumSpec; ++jcol) {{\n")
+        of.write(f"{indent}    const {self.dtype} Z = zion[jcol-1];\n")
+        of.write(f"{indent}    jac.add({nuc.cindex()}, jcol, dscreen_ydot_dYe * Z + dscreen_ydot_dS2 * Z * Z);\n")
+        of.write(f"{indent}}}\n")
+        of.write(f"{self.indent*n_indent}}}\n")
+        of.write("#endif\n")
 
     def _rate_struct(self, n_indent, of):
         assert n_indent == 0, "function definitions must be at top level"
@@ -595,6 +684,8 @@ class BaseCxxNetwork(ABC, RateCollection):
         of.write("#ifdef SCREENING\n")
         of.write(f"    {self.array_namespace}Array1D<{self.dtype}, 1, Rates::NumScreenPairs>  log_screen;\n")
         of.write(f"    {self.array_namespace}Array1D<{self.dtype}, 1, Rates::NumScreenPairs>  dlog_screen_dT;\n")
+        for variable in self.screening_derivatives:
+            of.write(f"    {self.array_namespace}Array1D<{self.dtype}, 1, Rates::NumScreenPairs>  dlog_screen_d{variable};\n")
         of.write("#endif\n")
         of.write(f"    {self.array_namespace}Array1D<{self.dtype}, 1, NumSpec>  dweak_ydot_dYe;\n")
         of.write(f"    {self.dtype} enuc_weak;\n")
@@ -837,6 +928,17 @@ class BaseCxxNetwork(ABC, RateCollection):
 
     def _fill_pynucastro_version(self, n_indent, of):
         of.write(f"{self.indent*n_indent}pynucastro version: {pynucastro_version()}\n")
+
+    def _fill_network_summary(self, n_indent, of):
+        assert n_indent == 0
+
+        # capture the output to a string
+        f = io.StringIO()
+        with redirect_stdout(f):
+            self.summary()
+
+        summary = f.getvalue()
+        of.write(summary)
 
     def _fill_num_starlib(self, _, of):
         num_sl = len(self.starlib_rates)
