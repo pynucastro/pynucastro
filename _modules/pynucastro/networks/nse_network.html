@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pynucastro.networks.nse_network &#8212; pynucastro 3.2.0.post29+ge329aa8c9 documentation</title>
+    <title>pynucastro.networks.nse_network &#8212; pynucastro 3.2.0.post30+g0f6702f74 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../_static/documentation_options.js?v=28dbed19"></script>
+    <script src="../../../_static/documentation_options.js?v=5bb36885"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -619,6 +619,7 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">X</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">if</span> <span class="n">comp_reduction_func</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">X</span> <span class="o">=</span> <span class="n">comp_reduction_func</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">comp</span><span class="p">)</span>
+                <span class="k">assert</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">X</span><span class="p">,</span> <span class="s2">"keys"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"comp_reduction_func should return a dict-like object."</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">rho</span><span class="si">:</span><span class="s2">12.6g</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">T</span><span class="si">:</span><span class="s2">12.6g</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">Ye</span><span class="si">:</span><span class="s2">6.4f</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">abar</span><span class="si">:</span><span class="s2">6.4f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">bea</span><span class="si">:</span><span class="s2">6.4f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">dYedt</span><span class="si">:</span><span class="s2">12.6g</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">enu</span><span class="si">:</span><span class="s2">12.6g</span><span class="si">}</span><span class="s2">"</span>
@@ -893,7 +894,7 @@
 <div class="viewcode-block" id="NSENetwork.generate_table">
 <a class="viewcode-back" href="../../../pynucastro.networks.nse_network.html#pynucastro.networks.nse_network.NSENetwork.generate_table">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">generate_table</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rho_values</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">T_values</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">Ye_values</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span>
-                       <span class="n">comp_reduction_func</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                       <span class="n">comp_reduction_func</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sort_reduced_comp</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                        <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">use_mpi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">outfile</span><span class="o">=</span><span class="s2">"nse.tbl"</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Generate a table of NSE properties.  For every combination</span>
 <span class="sd">        of density, temperature, and Ye, we solve for the NSE state</span>
@@ -910,6 +911,8 @@
 <span class="sd">        comp_reduction_func : Callable</span>
 <span class="sd">            a function that takes the NSE ``Composition`` object and returns</span>
 <span class="sd">            a new ``Composition`` representing a reduced set of nuclei.</span>
+<span class="sd">        sort_reduced_comp : bool</span>
+<span class="sd">            output the reduced set of nuclei in ascending order by A, then Z</span>
 <span class="sd">        verbose : bool</span>
 <span class="sd">            output progress on creating the table as we go along</span>
 <span class="sd">        use_mpi : bool</span>
@@ -1000,7 +1003,11 @@
                 <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Abar'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'&lt;B/A&gt;'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'dYe/dt'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'dAbar/dt'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'d&lt;B/A&gt;/dt'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'e_nu'</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
 
                 <span class="k">if</span> <span class="n">nse_states</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">X</span><span class="p">:</span>
-                    <span class="k">for</span> <span class="n">nuc</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">nse_states</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                    <span class="n">sorted_nuclei</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">nse_states</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+                    <span class="k">if</span> <span class="n">sort_reduced_comp</span><span class="p">:</span>
+                        <span class="n">sorted_nuclei</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">A</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">Z</span><span class="p">))</span>
+
+                    <span class="k">for</span> <span class="n">nuc</span> <span class="ow">in</span> <span class="n">sorted_nuclei</span><span class="p">:</span>
                         <span class="n">_tmp</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"X(</span><span class="si">{</span><span class="n">nuc</span><span class="si">}</span><span class="s2">)"</span>
                         <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_tmp</span><span class="si">:</span><span class="s2">^15</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
 
@@ -1011,7 +1018,8 @@
                     <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">abar</span><span class="si">:</span><span class="s2">15.10f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">bea</span><span class="si">:</span><span class="s2">15.10f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">dYedt</span><span class="si">:</span><span class="s2">15.8g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">dabardt</span><span class="si">:</span><span class="s2">15.8g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">dbeadt</span><span class="si">:</span><span class="s2">15.8g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">enu</span><span class="si">:</span><span class="s2">15.8g</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
 
                     <span class="k">if</span> <span class="n">entry</span><span class="o">.</span><span class="n">X</span><span class="p">:</span>
-                        <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                        <span class="k">for</span> <span class="n">nuc</span> <span class="ow">in</span> <span class="n">sorted_nuclei</span><span class="p">:</span>
+                            <span class="n">val</span> <span class="o">=</span> <span class="n">entry</span><span class="o">.</span><span class="n">X</span><span class="p">[</span><span class="n">nuc</span><span class="p">]</span>
                             <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">val</span><span class="si">:</span><span class="s2">15.10g</span><span class="si">}</span><span class="s2"> "</span><span class="p">)</span>
                     <span class="n">of</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span></div>
 </div>
