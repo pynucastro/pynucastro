@@ -343,7 +343,7 @@ class NSENetwork(RateCollection):
 
     def generate_table(self, rho_values=None, T_values=None, Ye_values=None, *,
                        comp_reduction_func=None, sort_reduced_comp=True,
-                       verbose=False, outfile="nse.tbl"):
+                       verbose=False, use_mpi=False, outfile="nse.tbl"):
         """Generate a table of NSE properties.  For every combination
         of density, temperature, and Ye, we solve for the NSE state
         and output composition properties to a file.
