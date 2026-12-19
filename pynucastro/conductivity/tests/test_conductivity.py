@@ -61,6 +61,4 @@ def test_conductivity():
 
         K_pynucastro[i] = Conductivity.get_K(state, comp_i, dens[i], temp[i], pele[i], net)
 
-    rel = np.abs(K_pynucastro/K_microphys - 1)
-
     assert K_pynucastro == approx(K_microphys, rel=1e-8, abs=0)
