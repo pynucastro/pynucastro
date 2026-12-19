@@ -26,6 +26,9 @@
 
   * `Library` :
 
+    * add a method to plot current tabulated weak rate coverage
+      (#1674)
+
   * `ApproximateRate` / `ModifiedRate` / `BranchedRate` / `BetaLimitedRate` :
 
     * `ModifiedRate`: propagate more function arguments from
@@ -41,6 +44,8 @@
   * nuclei / screening / partition functions:
 
     * setup `Composition` from dictionaries (#1626)
+    * preserve nuclei in the order they're input in `bin_as` (#1651)
+    * add a Segre chart plot (#1673)
 
   * EOS:
 
@@ -59,6 +64,7 @@
 
     * add URL to latest citation (#1652)
     * add author info to docs (#1662)
+    * update comparison plot in `alternate_rates` doc (#1675)
 
   * testing:
 
