@@ -23,7 +23,7 @@ from scipy.linalg import eigvals
 
 # Import Rate
 from pynucastro.constants import constants
-from pynucastro.nucdata import Nucleus
+from pynucastro.nucdata import Nucleus, nuclei_plot_segre
 from pynucastro.rates import (ApproximateRate, BetaLimitedRate, BranchedRate,
                               DerivedRate, Library, ModifiedRate, Rate,
                               RateFileError, RatePair, ReacLibRate,
@@ -2616,6 +2616,27 @@ class RateCollection:
             fig.savefig(outfile, dpi=dpi)
 
         return fig
+
+    def plot_segre(self, zoom=True, title=None, outfile=None):
+        """Make a plot of the nuclei in this network against a background of
+        all known stable and unstable isotopes. This format was first published
+        by Emilio Segrè in 1945.
+
+        Parameters
+        ----------
+        zoom : bool
+            whether to center the chart on the highlighted elements only
+        title : str
+            adds a title to the chart
+        outfile : str
+            outputs the chart to this file name
+
+        Returns
+        -------
+        matplotlib.figure.Figure
+
+        """
+        nuclei_plot_segre(self.unique_nuclei, approx_nuclei=self.approx_nuclei, inert_nuclei=self.inert_nuclei, zoom=zoom, title=title, outfile=outfile)
 
     @need_state
     def plot_jacobian(self, state, *,
