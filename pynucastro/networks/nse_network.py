@@ -3,6 +3,7 @@ statistical equilibrium.
 
 """
 
+import heapq
 import warnings
 
 import numpy as np
@@ -10,10 +11,13 @@ from scipy.optimize import fsolve
 
 from pynucastro._version import version
 from pynucastro.constants import constants
+from pynucastro.mpi_utils import mpi_importer
 from pynucastro.networks.rate_collection import RateCollection
 from pynucastro.nucdata import Composition
 from pynucastro.rates import TabularWeakRate, ThermoState
 from pynucastro.screening import NseState, potekhin_1998
+
+MPI = mpi_importer()
 
 
 class NSETableEntry:
@@ -74,6 +78,7 @@ class NSETableEntry:
             self.X = None
             if comp_reduction_func:
                 self.X = comp_reduction_func(self.comp)
+                assert getattr(self.X, "keys", None), "comp_reduction_func should return a dict-like object."
 
     def __str__(self):
         return f"({self.rho:12.6g}, {self.T:12.6g}, {self.Ye:6.4f}): {self.abar:6.4f}  {self.bea:6.4f}  {self.dYedt:12.6g}  {self.enu:12.6g}"
@@ -336,9 +341,9 @@ class NSENetwork(RateCollection):
 
         raise ValueError("Unable to find a solution, try to adjust initial guess manually")
 
-    def generate_table(self, rho_values=None, T_values=None, Ye_values=None,
-                       comp_reduction_func=None,
-                       verbose=False, outfile="nse.tbl"):
+    def generate_table(self, rho_values=None, T_values=None, Ye_values=None, *,
+                       comp_reduction_func=None, sort_reduced_comp=True,
+                       verbose=False, use_mpi=False, outfile="nse.tbl"):
         """Generate a table of NSE properties.  For every combination
         of density, temperature, and Ye, we solve for the NSE state
         and output composition properties to a file.
@@ -354,26 +359,53 @@ class NSENetwork(RateCollection):
         comp_reduction_func : Callable
             a function that takes the NSE ``Composition`` object and returns
             a new ``Composition`` representing a reduced set of nuclei.
+        sort_reduced_comp : bool
+            output the reduced set of nuclei in ascending order by A, then Z
         verbose : bool
             output progress on creating the table as we go along
+        use_mpi : bool
+            Whether to parallelize the solution of each NSE state over
+            density and electron fraction, using MPI. Pass in ``True``
+            if you will run with mpirun
         outfile : str
             filename for the NSE table output
 
         """
 
+        if use_mpi:
+            comm = MPI.COMM_WORLD
+            MPI_N = comm.Get_size()
+            MPI_rank = comm.Get_rank()
+        else:
+            MPI_N = 1
+            MPI_rank = 0
+        rho_rank = MPI_rank
+        rho_N = MPI_N
+        ye_rank = 0
+        ye_N = 1
+        if MPI_N > len(rho_values):
+            rho_rank = MPI_rank % len(rho_values)
+            rho_N = len(rho_values)
+            ye_rank = MPI_rank // len(rho_values)
+            ye_N = MPI_N // len(rho_values)
+            if rho_rank < MPI_N % len(rho_values):
+                ye_N += 1
+
         # initial guess
         mu_p0 = -3.5
         mu_n0 = -15.0
 
-        # arrays to cache the chemical potentials as mu_p(rho, Ye)
-        mu_p = np.ones((len(rho_values), len(Ye_values)), dtype=np.float64) * mu_p0
-        mu_n = np.ones((len(rho_values), len(Ye_values)), dtype=np.float64) * mu_n0
-
         nse_states = []
-        for T in reversed(T_values):
-            for irho, rho in enumerate(reversed(rho_values)):
-                for iye, ye in enumerate(reversed(Ye_values)):
-                    initial_guess = (mu_p[irho, iye], mu_n[irho, iye])
+        for irho in range(rho_rank, len(rho_values), rho_N):
+            rho = rho_values[irho]
+            for iye in range(ye_rank, len(Ye_values), ye_N):
+                ye = Ye_values[iye]
+
+                mu_p = np.float64(mu_p0)
+                mu_n = np.float64(mu_n0)
+                for T in reversed(T_values):
+
+                    initial_guess = (mu_p, mu_n)
                     try:
                         comp, sol = self.get_comp_nse(rho, T, ye, use_coulomb_corr=True,
                                                       init_guess=initial_guess,
@@ -384,8 +416,8 @@ class NSENetwork(RateCollection):
                                                       init_guess=initial_guess,
                                                       return_sol=True)
 
-                    mu_p[irho, iye] = sol[0]
-                    mu_n[irho, iye] = sol[1]
+                    mu_p = sol[0]
+                    mu_n = sol[1]
 
                     # get the dY/dt for just the weak rates
                     state = ThermoState(rho=rho, T=T, comp=comp)
@@ -401,27 +433,40 @@ class NSENetwork(RateCollection):
                     if verbose:
                         print(nse_states[-1])
 
-        with open(outfile, "w") as of:
+        nse_states.sort()
+        if use_mpi:
+            nse_states = comm.gather(nse_states, root=0)
+            if MPI_rank == 0:
+                nse_states = list(heapq.merge(*nse_states))
+                assert len(nse_states) == len(rho_values) * len(T_values) * len(Ye_values)
 
-            # write the header
-            of.write(f"# NSE table generated by pynucastro {version}\n")
-            of.write(f"# original NSENetwork had {len(self.unique_nuclei)} nuclei\n")
-            of.write("#\n")
-            of.write(f"# {'log10(rho)':^15} {'log10(T)':^15} {'Ye':^15} ")
-            of.write(f"{'Abar':^15} {'<B/A>':^15} {'dYe/dt':^15} {'dAbar/dt':^15} {'d<B/A>/dt':^15} {'e_nu':^15} ")
+        if MPI_rank == 0:
+            with open(outfile, "w") as of:
 
-            if nse_states[0].X:
-                for nuc, _ in nse_states[0].X.items():
-                    _tmp = f"X({nuc})"
-                    of.write(f"{_tmp:^15} ")
+                # write the header
+                of.write(f"# NSE table generated by pynucastro {version}\n")
+                of.write(f"# original NSENetwork had {len(self.unique_nuclei)} nuclei\n")
+                of.write("#\n")
+                of.write(f"# {'log10(rho)':^15} {'log10(T)':^15} {'Ye':^15} ")
+                of.write(f"{'Abar':^15} {'<B/A>':^15} {'dYe/dt':^15} {'dAbar/dt':^15} {'d<B/A>/dt':^15} {'e_nu':^15} ")
 
-            of.write("\n")
+                if nse_states[0].X:
+                    sorted_nuclei = list(nse_states[0].X.keys())
+                    if sort_reduced_comp:
+                        sorted_nuclei.sort(key=lambda n: (n.A, n.Z))
 
-            for entry in sorted(nse_states):
-                of.write(f"{np.log10(entry.rho):15.10f} {np.log10(entry.T):15.10f} {entry.Ye:15.10f} ")
-                of.write(f"{entry.abar:15.10f} {entry.bea:15.10f} {entry.dYedt:15.8g} {entry.dabardt:15.8g} {entry.dbeadt:15.8g} {entry.enu:15.8g} ")
+                    for nuc in sorted_nuclei:
+                        _tmp = f"X({nuc})"
+                        of.write(f"{_tmp:^15} ")
 
-                if entry.X:
-                    for _, val in entry.X.items():
-                        of.write(f"{val:15.10g} ")
                 of.write("\n")
+
+                for entry in nse_states:
+                    of.write(f"{np.log10(entry.rho):15.10f} {np.log10(entry.T):15.10f} {entry.Ye:15.10f} ")
+                    of.write(f"{entry.abar:15.10f} {entry.bea:15.10f} {entry.dYedt:15.8g} {entry.dabardt:15.8g} {entry.dbeadt:15.8g} {entry.enu:15.8g} ")
+
+                    if entry.X:
+                        for nuc in sorted_nuclei:
+                            val = entry.X[nuc]
+                            of.write(f"{val:15.10g} ")
+                    of.write("\n")
