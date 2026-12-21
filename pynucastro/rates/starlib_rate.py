@@ -276,4 +276,3 @@ class StarLibRate(TemperatureTabularRate):
         self.sample_data(p=original_p)
 
         return fig
-    
