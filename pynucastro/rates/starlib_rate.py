@@ -219,6 +219,11 @@ class StarLibRate(TemperatureTabularRate):
 
         """
 
+        # To plot this rate's variation we will have to sample it at certain
+        # chosen p. This will corrupt the rate's intended sampling. Store
+        # current p and restore it after plotting.
+        original_p = self.p
+
         fig, ax = plt.subplots(figsize=figsize, constrained_layout=True)
 
         if Tmin is None:
@@ -228,7 +233,7 @@ class StarLibRate(TemperatureTabularRate):
 
         # Plot tabular data within plotting range
         T_data = np.exp(self.log_t9_data) * 1e9
-        rate_data = np.exp(self.log_rate_data)
+        rate_data = np.exp(self.log_median_rates)
         mask = (T_data >= Tmin) & (T_data <= Tmax)
         
         ax.plot(T_data[mask], rate_data[mask],
@@ -245,7 +250,6 @@ class StarLibRate(TemperatureTabularRate):
 
             for n, T in enumerate(temps):
                 rates[p][n] = self.eval(T, rho=rho, comp=comp, screen_func=screen_func)
-
 
         ax.loglog(temps, rates[0][:], color='k', lw=0.8, alpha=1.0, zorder=1)
 
@@ -267,5 +271,8 @@ class StarLibRate(TemperatureTabularRate):
         ax.legend()
         if show_grid:
             ax.grid(ls=":")
+
+        #restore original sampling
+        self.sample_data(p=original_p)
 
         return fig
