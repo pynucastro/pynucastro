@@ -72,8 +72,8 @@ class StarLibRate(TemperatureTabularRate):
 
     def sample_data(self, p=0.0):
         """Sample rate as median_rate_data + p * sigma_data. Where p
-        is a given gaussian deviate. Use sampled rates 
-        to overwrite interpolator.
+        is a given gaussian deviate. Use sampled rates to overwrite
+        interpolator.
 
         Parameters
         ----------
@@ -235,7 +235,7 @@ class StarLibRate(TemperatureTabularRate):
         T_data = np.exp(self.log_t9_data) * 1e9
         rate_data = np.exp(self.log_median_rates)
         mask = (T_data >= Tmin) & (T_data <= Tmax)
-        
+
         ax.plot(T_data[mask], rate_data[mask],
                 marker='o', markersize=3, color='k', zorder=10,
                 linestyle="none", label="Tabular Median Data")
@@ -258,7 +258,7 @@ class StarLibRate(TemperatureTabularRate):
             ax.fill_between(temps, rates[-idx][:], rates[idx][:], color='r',
                             alpha=1.0 / (1.0 + idx), label=f"{idx}σ", zorder=0)
             idx += 1
-            
+
         ax.set_xlabel(r"$T [K]$")
         if self.dens_exp == 0:
             ax.set_ylabel(r"$\tau$")
@@ -276,3 +276,4 @@ class StarLibRate(TemperatureTabularRate):
         self.sample_data(p=original_p)
 
         return fig
+    
