@@ -64,6 +64,7 @@ class StarLibRate(TemperatureTabularRate):
         self.log_median_rates = log_rate_data.copy()
 
         #Redefine the Interpolator to reflect sampled rates
+        self.p = p
         self.sample_data(p=p)
 
         #Ensure same number of data points in rate and sigma
@@ -79,6 +80,7 @@ class StarLibRate(TemperatureTabularRate):
         p : float
             deviate for rate sampling
         """
+        self.p = p
 
         #When no deviate is provided, rates are median values
         sampled = self.log_median_rates.copy()
