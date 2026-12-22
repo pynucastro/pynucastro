@@ -205,7 +205,7 @@ class StarLibRate(TemperatureTabularRate):
             number of standard deviations to plot
         color : ColorType
             Color of rate variations. Any valid Matplotlib color format
-            is compatible. 
+            is compatible.
         rho : float
             the density to evaluate the screening effect.
         comp : float
