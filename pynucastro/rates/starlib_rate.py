@@ -185,7 +185,7 @@ class StarLibRate(TemperatureTabularRate):
         return fstring
 
     def plot(self, *, Tmin=None, Tmax=None, figsize=(6, 6),
-             show_grid=True, npts=100, sigma=3,
+             show_grid=True, npts=100, sigma=3, color='r',
              rho=None, comp=None, screen_func=None):
         """Plot the rate as a function of temperature.
 
@@ -255,8 +255,10 @@ class StarLibRate(TemperatureTabularRate):
 
         idx = 1
         while idx <= sigma:
-            ax.fill_between(temps, rates[-idx][:], rates[idx][:], color='r',
-                            alpha=1.0 / (1.0 + idx), label=f"{idx}σ", zorder=0)
+            ax.fill_between(temps, rates[-idx][:], rates[-idx+1][:], color=color,
+                            alpha=1.0 / (0.5 + idx), label=f"{idx}σ", zorder=0)
+            ax.fill_between(temps, rates[idx][:], rates[idx-1][:], color=color,
+                            alpha=1.0 / (0.5 + idx), zorder=0)
             idx += 1
 
         ax.set_xlabel(r"$T [K]$")
