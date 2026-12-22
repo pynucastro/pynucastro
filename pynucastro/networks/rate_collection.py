@@ -765,12 +765,12 @@ class RateCollection:
             seed = np.random.default_rng().integers(1.e6)
         rng = np.random.default_rng(seed=seed)
         for rate in self.starlib_rates:
-            rate.sample_rates(rng=rng)
+            rate.sample_data(p=rng.normal())
 
     def unsample(self):
         """Restore starlib rates to median values."""
         for rate in self.starlib_rates:
-            rate.sample_rates()
+            rate.sample_data()
 
     def make_ap_pg_approx(self, *, intermediate_nuclei=None):
         """Combine the rates A(a,g)B and A(a,p)X(p,g)B (and the
