@@ -203,6 +203,9 @@ class StarLibRate(TemperatureTabularRate):
             number of points used for sampling the rate
         sigma : int
             number of standard deviations to plot
+        color : ColorType
+            Color of rate variations. Any valid Matplotlib color format
+            is compatible. 
         rho : float
             the density to evaluate the screening effect.
         comp : float
