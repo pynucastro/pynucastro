@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pynucastro.networks.rate_collection &#8212; pynucastro 3.2.0.post30+g0f6702f74 documentation</title>
+    <title>pynucastro.networks.rate_collection &#8212; pynucastro 3.2.0.post31+gd0b329ba9 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../../_static/documentation_options.js?v=5bb36885"></script>
+    <script src="../../../_static/documentation_options.js?v=893ae374"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1362,7 +1362,7 @@
             <span class="n">seed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">()</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mf">1.e6</span><span class="p">)</span>
         <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">rate</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">starlib_rates</span><span class="p">:</span>
-            <span class="n">rate</span><span class="o">.</span><span class="n">sample_rates</span><span class="p">(</span><span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span></div>
+            <span class="n">rate</span><span class="o">.</span><span class="n">sample_data</span><span class="p">(</span><span class="n">p</span><span class="o">=</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">())</span></div>
 
 
 <div class="viewcode-block" id="RateCollection.unsample">
@@ -1370,7 +1370,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">unsample</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Restore starlib rates to median values."""</span>
         <span class="k">for</span> <span class="n">rate</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">starlib_rates</span><span class="p">:</span>
-            <span class="n">rate</span><span class="o">.</span><span class="n">sample_rates</span><span class="p">()</span></div>
+            <span class="n">rate</span><span class="o">.</span><span class="n">sample_data</span><span class="p">()</span></div>
 
 
 <div class="viewcode-block" id="RateCollection.make_ap_pg_approx">

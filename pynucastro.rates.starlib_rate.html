@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>pynucastro.rates.starlib_rate module &#8212; pynucastro 3.2.0.post30+g0f6702f74 documentation</title>
+    <title>pynucastro.rates.starlib_rate module &#8212; pynucastro 3.2.0.post31+gd0b329ba9 documentation</title>
   
   
   
@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=5bb36885"></script>
+    <script src="_static/documentation_options.js?v=893ae374"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -620,7 +620,8 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.rates.starlib_rate.StarLibRate"><code class="docutils literal notranslate"><span class="pre">StarLibRate</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.rates.starlib_rate.StarLibRate.log_median_rate"><code class="docutils literal notranslate"><span class="pre">StarLibRate.log_median_rate</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.rates.starlib_rate.StarLibRate.function_string_cxx"><code class="docutils literal notranslate"><span class="pre">StarLibRate.function_string_cxx()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.rates.starlib_rate.StarLibRate.sample_rates"><code class="docutils literal notranslate"><span class="pre">StarLibRate.sample_rates()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.rates.starlib_rate.StarLibRate.plot"><code class="docutils literal notranslate"><span class="pre">StarLibRate.plot()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.rates.starlib_rate.StarLibRate.sample_data"><code class="docutils literal notranslate"><span class="pre">StarLibRate.sample_data()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -641,7 +642,7 @@ tabulated in terms of and temperature.along with corresponding
 uncertainties as per the StarLib Library</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="pynucastro.rates.starlib_rate.StarLibRate">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pynucastro.rates.starlib_rate.</span></span><span class="sig-name descname"><span class="pre">StarLibRate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_t9_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_rate_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labelprops</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'starlib'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pynucastro/rates/starlib_rate.html#StarLibRate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynucastro.rates.starlib_rate.StarLibRate" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pynucastro.rates.starlib_rate.</span></span><span class="sig-name descname"><span class="pre">StarLibRate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_t9_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_rate_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labelprops</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'starlib'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pynucastro/rates/starlib_rate.html#StarLibRate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynucastro.rates.starlib_rate.StarLibRate" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="pynucastro.rates.temperature_tabular_rate.html#pynucastro.rates.temperature_tabular_rate.TemperatureTabularRate" title="pynucastro.rates.temperature_tabular_rate.TemperatureTabularRate"><code class="xref py py-class docutils literal notranslate"><span class="pre">TemperatureTabularRate</span></code></a></p>
 <p>A rate whose temperature dependence and factor uncertainty are tabulated.
 Upon creation of an instance, rates at all tabulated log(T9) values are sampled.</p>
@@ -651,7 +652,7 @@ Upon creation of an instance, rates at all tabulated log(T9) values are sampled.
 <li><p><strong>log_t9_data</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>numpy.ndarray</em></a>) – The temperature (in log(T / 1.e9 K)) where we tabulate the rate</p></li>
 <li><p><strong>log_rate_data</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>numpy.ndarray</em></a>) – The tabulated log(rate) data, N_A &lt;σv&gt;</p></li>
 <li><p><strong>sigma_data</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>numpy.ndarray</em></a>) – The tabulated log(uncertainty) data</p></li>
-<li><p><strong>rng</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><em>numpy.random.Generator</em></a>) – An rng for rate sampling</p></li>
+<li><p><strong>p</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – deviate currently assigned to this rate</p></li>
 </ul>
 </dd>
 </dl>
@@ -692,14 +693,43 @@ function interface.</p></li>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="pynucastro.rates.starlib_rate.StarLibRate.sample_rates">
-<span class="sig-name descname"><span class="pre">sample_rates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pynucastro/rates/starlib_rate.html#StarLibRate.sample_rates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynucastro.rates.starlib_rate.StarLibRate.sample_rates" title="Link to this definition">#</a></dt>
-<dd><p>Sample rate values as median_rate + N(0,1)*sigma for each of the
-60 entries in the data for a Starlib rate, given a non-empty seed. Use
-sampled rates to overwrite interpolator</p>
+<dt class="sig sig-object py" id="pynucastro.rates.starlib_rate.StarLibRate.plot">
+<span class="sig-name descname"><span class="pre">plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">Tmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Tmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">figsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(6,</span> <span class="pre">6)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_grid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">npts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'r'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">comp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">screen_func</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pynucastro/rates/starlib_rate.html#StarLibRate.plot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynucastro.rates.starlib_rate.StarLibRate.plot" title="Link to this definition">#</a></dt>
+<dd><p>Plot the rate as a function of temperature.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>rng</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><em>numpy.random.Generator</em></a>) – An rng that draws the gaussian deviate required for rate sampling</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>Tmin</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – minimum temperature for the plot</p></li>
+<li><p><strong>Tmax</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – maximum temperature for the plot</p></li>
+<li><p><strong>figsize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>) – the horizontal, vertical size (in inches) for the plot</p></li>
+<li><p><strong>show_grid</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – do we show a grid in the axes for major ticks</p></li>
+<li><p><strong>npts</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – number of points used for sampling the rate</p></li>
+<li><p><strong>sigma</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – number of standard deviations to plot</p></li>
+<li><p><strong>color</strong> (<em>ColorType</em>) – Color of rate variations. Any valid Matplotlib color format
+is compatible.</p></li>
+<li><p><strong>rho</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – the density to evaluate the screening effect.</p></li>
+<li><p><strong>comp</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – the composition (of type
+<a class="reference internal" href="pynucastro.nucdata.composition.html#pynucastro.nucdata.composition.Composition" title="pynucastro.nucdata.composition.Composition"><code class="xref py py-class docutils literal notranslate"><span class="pre">Composition</span></code></a>)
+to evaluate the screening effect.</p></li>
+<li><p><strong>screen_func</strong> (<em>Callable</em>) – one of the screening functions from <a class="reference internal" href="pynucastro.screening.html#module-pynucastro.screening" title="pynucastro.screening"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pynucastro.screening</span></code></a>
+– if provided, then the rate will include the screening correction.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.html#matplotlib.figure.Figure" title="(in Matplotlib v3.11.2)">matplotlib.figure.Figure</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pynucastro.rates.starlib_rate.StarLibRate.sample_data">
+<span class="sig-name descname"><span class="pre">sample_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pynucastro/rates/starlib_rate.html#StarLibRate.sample_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pynucastro.rates.starlib_rate.StarLibRate.sample_data" title="Link to this definition">#</a></dt>
+<dd><p>Sample rate as median_rate_data + p * sigma_data. Where p
+is a given gaussian deviate. Use sampled rates to overwrite
+interpolator.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>p</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – deviate for rate sampling</p>
 </dd>
 </dl>
 </dd></dl>
@@ -758,7 +788,8 @@ sampled rates to overwrite interpolator</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.rates.starlib_rate.StarLibRate"><code class="docutils literal notranslate"><span class="pre">StarLibRate</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.rates.starlib_rate.StarLibRate.log_median_rate"><code class="docutils literal notranslate"><span class="pre">StarLibRate.log_median_rate</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.rates.starlib_rate.StarLibRate.function_string_cxx"><code class="docutils literal notranslate"><span class="pre">StarLibRate.function_string_cxx()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.rates.starlib_rate.StarLibRate.sample_rates"><code class="docutils literal notranslate"><span class="pre">StarLibRate.sample_rates()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.rates.starlib_rate.StarLibRate.plot"><code class="docutils literal notranslate"><span class="pre">StarLibRate.plot()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pynucastro.rates.starlib_rate.StarLibRate.sample_data"><code class="docutils literal notranslate"><span class="pre">StarLibRate.sample_data()</span></code></a></li>
 </ul>
 </li>
 </ul>
