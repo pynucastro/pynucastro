@@ -478,6 +478,7 @@ class Composition(collections.UserDict):
 
         nuclei = Nucleus.cast_list(nuclei)
         exclude = Nucleus.cast_list(exclude, allow_None=True)
+        touch = nuclei.copy()
 
         # sort the input nuclei by A, then Z
         nuclei.sort(key=lambda n: (n.A, n.Z))
@@ -500,6 +501,7 @@ class Composition(collections.UserDict):
                 new_comp[ex_nuc] = self[ex_nuc]
                 if verbose:
                     print(f"storing {ex_nuc} as {ex_nuc}")
+                touch.remove(ex_nuc)
 
             else:
                 raise ValueError("cannot use exclude if nucleus is not present in both the original and new compostion")
@@ -538,7 +540,13 @@ class Composition(collections.UserDict):
 
             if verbose:
                 print(f"storing {old_n} as {match_nuc}")
+            if match_nuc in touch:
+                touch.remove(match_nuc)
             new_comp[match_nuc] += v
+
+        if verbose:
+            for n in touch:
+                print(f"initializing {n} as 0")
 
         return new_comp
 
