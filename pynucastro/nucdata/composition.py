@@ -516,10 +516,17 @@ class Composition(collections.UserDict):
                 continue
 
             candidates = [q for q in nuclei if old_n.A >= q.A]
+            if old_n in nuclei:
+                # special case if we're introducing p_nse
+                if old_n == Nucleus("p") and Nucleus("p_nse") in nuclei and Nucleus("p_nse") not in self.keys():
+                    match_nuc = Nucleus("p_nse")
+                else:
+                    match_nuc = old_n
+
             # if candidates is empty, then all of the nuclei are heavier than
             # old_n, so just put its composition in the first new nucleus
             # (which will be the lightest)
-            if not candidates:
+            elif not candidates:
                 match_nuc = nuclei[0]
             else:
                 max_A = max(q.A for q in candidates)
