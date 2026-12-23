@@ -452,6 +452,53 @@ initializing p as 0
         assert c_new[Nucleus("c12")] == approx(orig_X)
         assert c_new[Nucleus("fe52")] == approx(orig_X)
 
+    def test_reverse_reverse_bin_as(self, capsys):
+
+        orig_nuclei = [Nucleus("n"),
+                       Nucleus("p"),
+                       Nucleus("he4"),
+                       Nucleus("c12"),
+                       Nucleus("fe52")]
+
+        nuclei = [Nucleus("n"),
+                  Nucleus("p_nse"),
+                  Nucleus("p"),
+                  Nucleus("he4"),
+                  Nucleus("c12"),
+                  Nucleus("fe52")]
+
+        c = Composition(orig_nuclei)
+        c.set_equal()
+
+        c_new = c.bin_as(nuclei, verbose=True)
+
+        captured = capsys.readouterr()
+
+        output = """storing n as n
+storing p as p_nse
+storing He4 as He4
+storing C12 as C12
+storing Fe52 as Fe52
+initializing p as 0
+"""
+
+        assert captured.out == output
+
+        assert c_new.get_sum_X() == approx(c.get_sum_X())
+
+        orig_X = 1.0 / len(orig_nuclei)
+
+        # we should have initialized p_nse with p
+        assert c_new[Nucleus("p_nse")] == approx(orig_X)
+
+        # and emptied out p
+        assert c_new[Nucleus("p")] == approx(0)
+
+        # we should have kept all other nuclei constant
+        assert c_new[Nucleus("he4")] == approx(orig_X)
+        assert c_new[Nucleus("c12")] == approx(orig_X)
+        assert c_new[Nucleus("fe52")] == approx(orig_X)
+
     def test_bin_as_identical(self, nuclei, comp, capsys):
 
         new_nuclei = [Nucleus("n"),
