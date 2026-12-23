@@ -356,3 +356,135 @@ class TestCompBinning3:
 
         # only ni56 should be ni56
         assert c_new["ni56"] == approx(orig_X)
+
+
+class TestCompBinning4:
+    """this example tests how binning jives with NSE protons"""
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def nuclei(cls):
+        return [Nucleus("n"),
+                Nucleus("p"),
+                Nucleus("p_nse"),
+                Nucleus("he4"),
+                Nucleus("c12"),
+                Nucleus("fe52")]
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def comp(cls, nuclei):
+        c = Composition(nuclei)
+        c.set_equal()
+        return c
+
+    def test_bin_as(self, nuclei, comp, capsys):
+
+        new_nuclei = [Nucleus("n"),
+                      Nucleus("p"),
+                      Nucleus("he4"),
+                      Nucleus("c12"),
+                      Nucleus("fe52")]
+
+        c_new = comp.bin_as(new_nuclei, verbose=True)
+
+        captured = capsys.readouterr()
+
+        output = """storing n as n
+storing p as p
+storing p_nse as p
+storing He4 as He4
+storing C12 as C12
+storing Fe52 as Fe52
+"""
+
+        assert captured.out == output
+
+        assert c_new.get_sum_X() == approx(comp.get_sum_X())
+
+        orig_X = 1.0 / len(nuclei)
+
+        # we should have placed p and p_nse into p
+        assert c_new[Nucleus("p")] == approx(2.0 * orig_X)
+
+        # we should have kept all other nuclei constant
+        assert c_new[Nucleus("he4")] == approx(orig_X)
+        assert c_new[Nucleus("c12")] == approx(orig_X)
+        assert c_new[Nucleus("fe52")] == approx(orig_X)
+
+    def test_reverse_bin_as(self, nuclei, capsys):
+
+        orig_nuclei = [Nucleus("n"),
+                       Nucleus("p"),
+                       Nucleus("he4"),
+                       Nucleus("c12"),
+                       Nucleus("fe52")]
+
+        c = Composition(orig_nuclei)
+        c.set_equal()
+
+        c_new = c.bin_as(nuclei, verbose=True)
+
+        captured = capsys.readouterr()
+
+        output = """storing n as n
+storing p as p_nse
+storing He4 as He4
+storing C12 as C12
+storing Fe52 as Fe52
+initializing p as 0
+"""
+
+        assert captured.out == output
+
+        assert c_new.get_sum_X() == approx(c.get_sum_X())
+
+        orig_X = 1.0 / len(orig_nuclei)
+
+        # we should have initialized p_nse with p
+        assert c_new[Nucleus("p_nse")] == approx(orig_X)
+
+        # and emptied out p
+        assert c_new[Nucleus("p")] == approx(0)
+
+        # we should have kept all other nuclei constant
+        assert c_new[Nucleus("he4")] == approx(orig_X)
+        assert c_new[Nucleus("c12")] == approx(orig_X)
+        assert c_new[Nucleus("fe52")] == approx(orig_X)
+
+    def test_bin_as_identical(self, nuclei, comp, capsys):
+
+        new_nuclei = [Nucleus("n"),
+                      Nucleus("p_nse"),
+                      Nucleus("p"),
+                      Nucleus("he4"),
+                      Nucleus("c12"),
+                      Nucleus("fe52")]
+
+        comp[Nucleus("p")] += 0.003
+        comp[Nucleus("p_nse")] -= 0.003
+
+        c_new = comp.bin_as(new_nuclei, verbose=True)
+
+        captured = capsys.readouterr()
+
+        output = """storing n as n
+storing p as p
+storing p_nse as p_nse
+storing He4 as He4
+storing C12 as C12
+storing Fe52 as Fe52
+"""
+
+        assert captured.out == output
+
+        assert c_new.get_sum_X() == approx(comp.get_sum_X())
+
+        orig_X = 1.0 / len(nuclei)
+
+        # we should have kept all nuclei constant
+        assert c_new[Nucleus("p")] == approx(orig_X + 0.003)
+        assert c_new[Nucleus("p_nse")] == approx(orig_X - 0.003)
+        assert c_new[Nucleus("he4")] == approx(orig_X)
+        assert c_new[Nucleus("c12")] == approx(orig_X)
+        assert c_new[Nucleus("fe52")] == approx(orig_X)
