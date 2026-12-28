@@ -203,7 +203,7 @@ class StarLibRate(TemperatureTabularRate):
             number of points used for sampling the rate
         sigma : int
             number of standard deviations to plot
-        color : ColorType
+        color : matplotlib.ColorType
             Color of rate variations. Any valid Matplotlib color format
             is compatible.
         rho : float
