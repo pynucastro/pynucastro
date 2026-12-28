@@ -23,11 +23,11 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Skip notebook execution for PRs without docs changes
+      - name: Skip notebook execution unless a docs notebook changed
         if: github.event_name == 'pull_request'
         run: |
           # Compare the PR merge commit with its base branch parent.
-          if git diff --quiet HEAD^1 HEAD -- docs/; then
+          if git diff --quiet HEAD^1 HEAD -- ':(glob)docs/**/*.ipynb'; then
             echo "SKIP_EXECUTE=TRUE" >> "$GITHUB_ENV"
           fi
 
