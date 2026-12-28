@@ -87,8 +87,8 @@ class TableInterpolator:
         """
 
         max_idx = len(self.temp) - 1
-        return np.clip(np.searchsorted(self.temp, logt0, side="right") - 1,
-                       0, max_idx - 1)
+        idx = np.searchsorted(self.temp, logt0, side="right") - 1
+        return max(0, min(idx, max_idx - 1))
 
     def _get_logrhoy_idx(self, logrhoy0):
         """Return the index into rhoY such that rhoY[i] <= rhoy0 < rhoY[i+1].
@@ -108,8 +108,8 @@ class TableInterpolator:
         """
 
         max_idx = len(self.rhoy) - 1
-        return np.clip(np.searchsorted(self.rhoy, logrhoy0, side="right") - 1,
-                       0, max_idx - 1)
+        idx = np.searchsorted(self.rhoy, logrhoy0, side="right") - 1
+        return max(0, min(idx, max_idx - 1))
 
     def _rhoy_T_to_idx(self, irhoy, jtemp):
         """Given a pair (irhoy, jtemp) into the table, return the 1D
@@ -185,8 +185,11 @@ class TableInterpolator:
         idx = self._rhoy_T_to_idx(irhoy+1, jT+1)
         f_ip1jp1 = self.data[idx, component]
 
-        u = (np.clip(logrhoy, self.rhoy.min(), self.rhoy.max()) - self.rhoy[irhoy]) / dlogrhoy
-        v = (np.clip(logT, self.temp.min(), self.temp.max()) - self.temp[jT]) / dlogT
+        logrhoy_clamped = max(self.rho.min(), min(logrhoy, self.rhoy.max()))
+        logT_clamped = max(self.temp.min(), min(logT, self.temp.max()))
+
+        u = (logrhoy_clamped - self.rhoy[irhoy]) / dlogrhoy
+        v = (logT_clamped- self.temp[jT]) / dlogT
 
         E = f_ij
         C = f_ijp1 - f_ij
