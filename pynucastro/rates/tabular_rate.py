@@ -185,8 +185,8 @@ class TableInterpolator:
         idx = self._rhoy_T_to_idx(irhoy+1, jT+1)
         f_ip1jp1 = self.data[idx, component]
 
-        u = (np.clip(logrhoy, self.rhoy.min(), self.rhoy.max())- self.rhoy[irhoy]) / dlogrhoy
-        v = (np.clip(logT, self.temp.min(), self.temp.max())- self.temp[iT]) / dlogT
+        u = (np.clip(logrhoy, self.rhoy.min(), self.rhoy.max()) - self.rhoy[irhoy]) / dlogrhoy
+        v = (np.clip(logT, self.temp.min(), self.temp.max()) - self.temp[jT]) / dlogT
 
         E = f_ij
         C = f_ijp1 - f_ij
