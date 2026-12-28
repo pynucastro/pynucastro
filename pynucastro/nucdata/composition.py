@@ -473,17 +473,19 @@ class Composition(collections.UserDict):
         Returns
         -------
         new_composition : Composition
-            The new binned composition
+            The new binned composition preserving the order
+            given in `nuclei`
         """
 
         nuclei = Nucleus.cast_list(nuclei)
         exclude = Nucleus.cast_list(exclude, allow_None=True)
-
-        # sort the input nuclei by A, then Z
-        nuclei.sort(key=lambda n: (n.A, n.Z))
+        touch = nuclei.copy()
 
         # create the new composition
         new_comp = Composition(nuclei)
+
+        # sort the input nuclei by A, then Z
+        nuclei.sort(key=lambda n: (n.A, n.Z))
 
         # first do any exact matches if we provided an exclude list
         if exclude is None:
@@ -500,6 +502,7 @@ class Composition(collections.UserDict):
                 new_comp[ex_nuc] = self[ex_nuc]
                 if verbose:
                     print(f"storing {ex_nuc} as {ex_nuc}")
+                touch.remove(ex_nuc)
 
             else:
                 raise ValueError("cannot use exclude if nucleus is not present in both the original and new compostion")
@@ -514,10 +517,17 @@ class Composition(collections.UserDict):
                 continue
 
             candidates = [q for q in nuclei if old_n.A >= q.A]
+            if old_n in nuclei:
+                # special case if we're introducing p_nse
+                if old_n == Nucleus("p") and Nucleus("p_nse") in nuclei and Nucleus("p_nse") not in self.keys():
+                    match_nuc = Nucleus("p_nse")
+                else:
+                    match_nuc = old_n
+
             # if candidates is empty, then all of the nuclei are heavier than
             # old_n, so just put its composition in the first new nucleus
             # (which will be the lightest)
-            if not candidates:
+            elif not candidates:
                 match_nuc = nuclei[0]
             else:
                 max_A = max(q.A for q in candidates)
@@ -538,7 +548,13 @@ class Composition(collections.UserDict):
 
             if verbose:
                 print(f"storing {old_n} as {match_nuc}")
+            if match_nuc in touch:
+                touch.remove(match_nuc)
             new_comp[match_nuc] += v
+
+        if verbose:
+            for n in touch:
+                print(f"initializing {n} as 0")
 
         return new_comp
 
