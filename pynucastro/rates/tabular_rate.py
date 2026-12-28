@@ -185,7 +185,7 @@ class TableInterpolator:
         idx = self._rhoy_T_to_idx(irhoy+1, jT+1)
         f_ip1jp1 = self.data[idx, component]
 
-        logrhoy_clamped = max(self.rho.min(), min(logrhoy, self.rhoy.max()))
+        logrhoy_clamped = max(self.rhoy.min(), min(logrhoy, self.rhoy.max()))
         logT_clamped = max(self.temp.min(), min(logT, self.temp.max()))
 
         u = (logrhoy_clamped - self.rhoy[irhoy]) / dlogrhoy
