@@ -189,7 +189,7 @@ class TableInterpolator:
         logT_clamped = max(self.temp.min(), min(logT, self.temp.max()))
 
         u = (logrhoy_clamped - self.rhoy[irhoy]) / dlogrhoy
-        v = (logT_clamped- self.temp[jT]) / dlogT
+        v = (logT_clamped - self.temp[jT]) / dlogT
 
         E = f_ij
         C = f_ijp1 - f_ij
