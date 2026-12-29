@@ -3,7 +3,7 @@
 import warnings
 
 import pytest
-from pytest import approx, raises
+from pytest import approx
 
 import pynucastro as pyna
 
@@ -202,12 +202,7 @@ class TestTabularRates:
         r = rc_su.get_rates()[0]
 
         T = 1.e11
-        rho = 1.e7
 
-        with raises(ValueError):
-            r.eval(T, rho=rho, comp=comp)
-
-        rho = 1.e2
-
-        with raises(ValueError):
-            r.eval(T, rho=rho, comp=comp)
+        # With clamped interpolation,
+        # rates should be same for values outside the table range
+        assert r.eval(T, rho=1e7, comp=comp) == approx(r.eval(T, rho=1e2, comp=comp), abs=1.e-100)
