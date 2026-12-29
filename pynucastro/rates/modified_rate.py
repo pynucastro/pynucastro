@@ -82,6 +82,7 @@ class ModifiedRate(Rate):
         super().__init__(reactants=reactants, products=products,
                          weak_type=self.original_rate.weak_type,
                          label="modified",
+                         use_ye_weighting=self.original_rate.use_ye_weighting,
                          stoichiometry=stoichiometry,
                          not_in_ydot_term=not_in_ydot_term,
                          rate_source=rate_source)
