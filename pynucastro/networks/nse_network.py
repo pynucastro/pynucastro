@@ -14,7 +14,7 @@ from pynucastro.constants import constants
 from pynucastro.mpi_utils import mpi_importer
 from pynucastro.networks.rate_collection import RateCollection
 from pynucastro.nucdata import Composition
-from pynucastro.rates import TabularWeakRate, ThermoState
+from pynucastro.rates import BlendedRate, TabularWeakRate, ThermoState
 from pynucastro.screening import NseState, potekhin_1998
 
 MPI = mpi_importer()
@@ -423,7 +423,7 @@ class NSENetwork(RateCollection):
                     state = ThermoState(rho=rho, T=T, comp=comp)
                     ydots = self.evaluate_ydots(state,
                                                 screen_func=potekhin_1998,
-                                                rate_filter=lambda r: isinstance(r, TabularWeakRate))
+                                                rate_filter=lambda r: isinstance(r, (TabularWeakRate, BlendedRate)))
 
                     enu = self.evaluate_neutrino_energy_loss(state)
 

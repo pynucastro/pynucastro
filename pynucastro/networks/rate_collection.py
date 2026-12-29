@@ -24,9 +24,9 @@ from scipy.linalg import eigvals
 # Import Rate
 from pynucastro.constants import constants
 from pynucastro.nucdata import Nucleus, nuclei_plot_segre
-from pynucastro.rates import (ApproximateRate, BetaLimitedRate, BranchedRate,
-                              DerivedRate, Library, ModifiedRate, Rate,
-                              RateFileError, RatePair, ReacLibRate,
+from pynucastro.rates import (ApproximateRate, BetaLimitedRate, BlendedRate,
+                              BranchedRate, DerivedRate, Library, ModifiedRate,
+                              Rate, RateFileError, RatePair, ReacLibRate,
                               StarLibRate, TabularWeakRate,
                               TemperatureTabularRate, ThermoState,
                               find_duplicate_rates, is_allowed_dupe, load_rate,
@@ -179,16 +179,16 @@ class RateCollection:
         # Check whether this child rate is removed or not.  "removed"
         # means that this rate is never used on its own to connect two
         # nuclei in the network it is only used in one or more
-        # ApproximateRate, BetaLimitedRate, BranchedRate, or
-        # ModifiedRate
+        # ApproximateRate, BetaLimitedRate, BlendedRate, BranchedRate,
+        # or ModifiedRate
         if cr not in self.rates:
             cr.removed = True
         else:
             cr.removed = False
 
         # child rates may be ReacLibRate, StarLibRate,
-        # BetaLimitedRate, or DerivedRate.  Make sure we
-        # don't double count
+        # TemperatureTabularRate, TabularWeakRate, BetaLimitedRate,
+        # BlendedRate, or DerivedRate.  Make sure we don't double count
         if isinstance(cr, DerivedRate):
             if cr not in self.derived_rates:
                 self.derived_rates.append(cr)
@@ -198,9 +198,20 @@ class RateCollection:
                 # we also need to classify its hidden rates
                 for br in cr.get_child_rates():
                     self._classify_hidden_rate(br)
+        elif isinstance(cr, BlendedRate):
+            if cr not in self.blended_rates:
+                self.blended_rates.append(cr)
+                for br in cr.get_child_rates():
+                    self._classify_hidden_rate(br)
+        elif isinstance(cr, TabularWeakRate):
+            if cr not in self.tabular_rates:
+                self.tabular_rates.append(cr)
         elif isinstance(cr, StarLibRate):
             if cr not in self.starlib_rates:
                 self.starlib_rates.append(cr)
+        elif isinstance(cr, TemperatureTabularRate):
+            if cr not in self.temperature_tabular_rates:
+                self.temperature_tabular_rates.append(cr)
         elif isinstance(cr, ReacLibRate):
             if cr not in self.reaclib_rates:
                 self.reaclib_rates.append(cr)
@@ -250,7 +261,7 @@ class RateCollection:
         # targets of a pointer array.  It is desired to avoid wasting
         # array size storing meaningless Tabular coefficient pointers.
         self.rates = sorted(self.rates,
-                            key=lambda r: isinstance(r, TabularWeakRate))
+                            key=lambda r: isinstance(r, (TabularWeakRate, BlendedRate)))
 
         self.tabular_rates = []
         self.temperature_tabular_rates = []
@@ -262,6 +273,7 @@ class RateCollection:
         self.modified_rates = []
         self.branched_rates = []
         self.beta_limited_rates = []
+        self.blended_rates = []
 
         for r in self.rates:
             if isinstance(r, ApproximateRate):
@@ -287,12 +299,20 @@ class RateCollection:
                 for br in r.get_child_rates():
                     print(f"checking {br}")
                     self._classify_hidden_rate(br)
+            elif isinstance(r, BlendedRate):
+                if r not in self.blended_rates:
+                    self.blended_rates.append(r)
+                for br in r.get_child_rates():
+                    self._classify_hidden_rate(br)
             elif isinstance(r, TabularWeakRate):
-                self.tabular_rates.append(r)
+                if r not in self.tabular_rates:
+                    self.tabular_rates.append(r)
             elif isinstance(r, StarLibRate):
-                self.starlib_rates.append(r)
+                if r not in self.starlib_rates:
+                    self.starlib_rates.append(r)
             elif isinstance(r, TemperatureTabularRate):
-                self.temperature_tabular_rates.append(r)
+                if r not in self.temperature_tabular_rates:
+                    self.temperature_tabular_rates.append(r)
             elif isinstance(r, DerivedRate):
                 if r not in self.derived_rates:
                     self.derived_rates.append(r)
@@ -316,7 +336,8 @@ class RateCollection:
                           self.tabular_rates + self.starlib_rates +
                           self.temperature_tabular_rates + self.approx_rates +
                           self.modified_rates + self.branched_rates +
-                          self.beta_limited_rates + self.derived_rates)
+                          self.beta_limited_rates + self.blended_rates +
+                          self.derived_rates)
 
         # finally check for duplicate rates -- these are not
         # allowed
@@ -486,7 +507,7 @@ class RateCollection:
         """
         hidden_rates = []
         for r in self.get_rates():
-            if isinstance(r, (ApproximateRate, BetaLimitedRate, BranchedRate)):
+            if isinstance(r, (ApproximateRate, BetaLimitedRate, BlendedRate, BranchedRate)):
                 for c in r.get_child_rates():
                     if c.removed:
                         hidden_rates.append(c)
@@ -1137,6 +1158,7 @@ class RateCollection:
         print(f"  starlib rates: {len(self.starlib_rates)}")
         print(f"  temperature tabular rates: {len(self.temperature_tabular_rates)}")
         print(f"  weak tabular rates: {len(self.tabular_rates)}")
+        print(f"  blended rates: {len(self.blended_rates)}")
         print(f"  beta-limited rates: {len(self.beta_limited_rates)}")
         print(f"  approximate rates: {len(self.approx_rates)}")
         print(f"  derived rates: {len(self.derived_rates)}")
@@ -1590,7 +1612,7 @@ class RateCollection:
 
         enu = 0.0
         for r in self.rates:
-            if isinstance(r, TabularWeakRate):
+            if isinstance(r, (TabularWeakRate, BlendedRate)):
                 # get composition
                 ys = state.get_molar()
 
@@ -2346,7 +2368,8 @@ class RateCollection:
                 # show hidden nuclei only if they react with themselves
                 for r in self.rates:
                     if not isinstance(r, (ApproximateRate, BetaLimitedRate,
-                                          BranchedRate, ModifiedRate)) and r.reactant_count(n) > 1:
+                                          BlendedRate, BranchedRate,
+                                          ModifiedRate)) and r.reactant_count(n) > 1:
                         node_nuclei.append(n)
                         colors.append(get_node_color(n))
                         break

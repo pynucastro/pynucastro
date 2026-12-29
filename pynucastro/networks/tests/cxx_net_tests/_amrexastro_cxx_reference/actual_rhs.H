@@ -21,6 +21,7 @@
 #include <modified_rates.H>
 #include <branched_rates.H>
 #include <beta_limited_rates.H>
+#include <blended_rates.H>
 #include <temperature_table_rates.H>
 #include <tabular_weak_rates.H>
 #include <derived_rates.H>

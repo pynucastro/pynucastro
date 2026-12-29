@@ -10,6 +10,7 @@
 #include <temperature_table_rates.H>
 #include <reaclib_rates.H>
 #include <beta_limited_rates.H>
+#include <blended_rates.H>
 
 namespace modified_rates {
 
@@ -18,6 +19,7 @@ namespace modified_rates {
     using namespace reaclib_rates;
     using namespace temp_tabular;
     using namespace beta_limited_rates;
+    using namespace blended_rates;
 
 
 }
