@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Reaction Rate Types &#8212; pynucastro 3.2.0.post33+gd7c10b292 documentation</title>
+    <title>Reaction Rate Types &#8212; pynucastro 3.2.0.post34+g755a8c551 documentation</title>
   
   
   
@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=1e169ad9"></script>
+    <script src="_static/documentation_options.js?v=bf823f3b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -868,10 +868,11 @@ same interpolation methods.</p>
 presently supported in pynucastro.</p>
 <section id="sampling">
 <h3>Sampling<a class="headerlink" href="#sampling" title="Link to this heading">#</a></h3>
-<p>Upon creation, instances of <code class="docutils literal notranslate"><span class="pre">StarLibRate</span></code> sample log rates across the
-temperature grid given the lognormal distributions and a rng seed.
-The <code class="xref py py-func docutils literal notranslate"><span class="pre">sample_rates</span></code>
-can be used to resample the rates in the library.</p>
+<p>By default, <code class="docutils literal notranslate"><span class="pre">StarLibLibrary</span></code> uses the median rates.  Passing a seed
+to the constructor samples each rate from its lognormal distribution
+using the same Gaussian deviate across all temperatures for that rate.
+To resample all rates in the library, call
+<a class="reference internal" href="pynucastro.rates.library.html#pynucastro.rates.library.StarLibLibrary.resample" title="pynucastro.rates.library.StarLibLibrary.resample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">resample()</span></code></a>.</p>
 </section>
 </section>
 <section id="tabulated-weak-rates">
