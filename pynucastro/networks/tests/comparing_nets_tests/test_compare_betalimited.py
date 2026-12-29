@@ -115,6 +115,13 @@ class TestNetworkCompare:
 
     @pytest.mark.skipif(_skip_build(),
                         reason="We do not build C++ on Mac or Windows")
+    def test_compare_jac(self, eval_cond1):
+
+        eval_cond1.compare_results(quantity="jac",
+                                   rtol=1.e-11, atol=1.e-80)
+
+    @pytest.mark.skipif(_skip_build(),
+                        reason="We do not build C++ on Mac or Windows")
     def test_compare_rates(self, eval_cond1):
 
         # compare the AMReX, and python module nets to the

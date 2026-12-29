@@ -1298,6 +1298,34 @@ class Rate:
 
         return "*".join(jac_string_components)
 
+    def eval_rate_comp_deriv(self, state, y_i, *, screen_func=None):  # pylint: disable=unused-argument
+        """Evaluate ∂λ/∂Y_i for rates whose effective rate coefficient
+        depends explicitly on molar composition (for species listed in
+        ``self.rate_comp_dependence``).
+
+        Subclasses that populate ``rate_comp_dependence`` should override
+        this method to return ∂λ/∂Y_i.
+
+        Parameters
+        ----------
+        state : ThermoState
+            ThermoState containing relevant thermodynamic information used to
+            evaluate rates. It knows about (rho, T, composition).
+        y_i : Nucleus
+            the nucleus we are differentiating with respect to
+        screen_func : Callable
+            one of the screening functions from :py:mod:`pynucastro.screening`
+            -- if provided, then the derivative will include the screening
+            correction.
+
+        Returns
+        -------
+        float
+
+        """
+
+        return 0.0
+
     @need_state
     def eval_jacobian_term(self, state, y_i, *,
                            screen_func=None,
@@ -1312,7 +1340,9 @@ class Rate:
         strong-mediated rate.
 
         If ``screen_func`` is ``None``, then this derivative is only
-        non-zero if this term depends on nucleus ``y_i``.
+        non-zero if this term depends on nucleus ``y_i`` either
+        explicitly through the reactant abundances or implicitly through
+        ``self.rate_comp_dependence``.
 
         If screening is used, then the composition derivative of the
         screening function (via the plasma state) contributes to
@@ -1364,31 +1394,6 @@ class Rate:
             # construct c ρ**n Y1**a Y2**b ... ∂f/∂Y_i λ
             J = self.eval_full_rate(state, screen_func=screen_func, y_molar=ymolar) * dlogf_dY
 
-        if y_i not in self.reactants or y_i in self.not_in_ydot_term:
-            # there is no explicit derivative of the flux (aside from
-            # via the plasma state in the screening factor, if that
-            # exists, so exit early)
-            return J
-
-        # now compute the derivative of the flux aside from the
-        # screening factor
-
-        # composition dependence
-        Y_term = 1.0
-        for r in sorted(set(self.reactants)):
-            if r in self.not_in_ydot_term:
-                continue
-            c = self.reactants.count(r)
-            if y_i == r:
-                # take the derivative
-                if c == 1:
-                    continue
-                Y_term *= c * ymolar[r]**(c-1)
-            else:
-                # this nucleus is in the rate form, but we are not
-                # differentiating with respect to it
-                Y_term *= ymolar[r]**c
-
         # density dependence
         dens_term = rho**self.dens_exp
 
@@ -1398,11 +1403,37 @@ class Rate:
         else:
             y_e_term = 1.0
 
-        # finally evaluate the rate -- for tabular rates, we need to set rhoY
-        rate_eval = self.eval(T, rho=rho, comp=comp,
-                              screen_func=screen_func)
+        # explicit derivative of the reactant abundance factors
+        if y_i in self.reactants and y_i not in self.not_in_ydot_term:
+            Y_term = 1.0
+            for r in sorted(set(self.reactants)):
+                if r in self.not_in_ydot_term:
+                    continue
+                c = self.reactants.count(r)
+                if y_i == r:
+                    # take the derivative
+                    if c == 1:
+                        continue
+                    Y_term *= c * ymolar[r]**(c-1)
+                else:
+                    # this nucleus is in the rate form, but we are not
+                    # differentiating with respect to it
+                    Y_term *= ymolar[r]**c
 
-        return J + self.prefactor * dens_term * y_e_term * Y_term * rate_eval
+            # finally evaluate the rate -- for tabular rates, we need to set rhoY
+            rate_eval = self.eval(T, rho=rho, comp=comp,
+                                  screen_func=screen_func)
+
+            J += self.prefactor * dens_term * y_e_term * Y_term * rate_eval
+
+        # implicit derivative of the rate coefficient itself with respect to composition
+        if self.rate_comp_dependence and y_i in self.rate_comp_dependence:
+            yfac = functools.reduce(mul, [ymolar[q] for q in self.reactants
+                                          if q not in self.not_in_ydot_term], 1.0)
+            drate_dY = self.eval_rate_comp_deriv(state, y_i, screen_func=screen_func)
+            J += self.prefactor * dens_term * y_e_term * yfac * drate_dY
+
+        return J
 
 
 class RateSource:

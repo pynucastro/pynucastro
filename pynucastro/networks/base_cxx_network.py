@@ -276,8 +276,9 @@ class BaseCxxNetwork(ABC, RateCollection):
                         if ydot_term is not None:
                             rate_sym = sympy.Symbol(f'NRD__k_{r.fname}__')
                             deriv_name = f'drate_{r.fname}_dY{nj.cindex()}'
-                            deriv_sym = sympy.Symbol(deriv_name)
-                            self.symbol_rates.symbol_ludict[deriv_name] = f'rate_eval.{deriv_name}'
+                            deriv_key = f'DRATE__{deriv_name}__'
+                            deriv_sym = sympy.Symbol(deriv_key)
+                            self.symbol_rates.symbol_ludict[deriv_key] = f'rate_eval.{deriv_name}'
                             rsym_add += ydot_term.subs(rate_sym, deriv_sym)
                             rsym_add_null = rsym_add.equals(0)
                     rsym = rsym + rsym_add
