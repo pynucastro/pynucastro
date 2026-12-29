@@ -9,7 +9,7 @@ from pytest import approx
 from pynucastro import Composition, Rate, rates
 from pynucastro.nucdata import Nucleus
 from pynucastro.rates import (BaryonConservationError, ModifiedRate,
-                              ReacLibRate, SingleSet)
+                              ReacLibRate, SingleSet, ThermoState)
 from pynucastro.rates.alternate_rates import IliadisO16pgF17
 from pynucastro.screening.screen import chugunov_2007
 
@@ -463,6 +463,104 @@ class TestModifiedRate:
 
         assert (r2.eval(2e9, rho=1e8, comp=comp, screen_func=chugunov_2007) ==
                 rate.eval(2e9, rho=1e8, comp=comp, screen_func=chugunov_2007))
+
+    def test_reaclib_electron_capture_ye_weighting(self, reaclib_library):
+        """ModifiedRate preserves use_ye_weighting and dens_exp for ReacLib electron captures."""
+
+        original = next(
+            r for r in reaclib_library.get_rates()
+            if r.weak_type == "electron_capture" and
+            [n.raw for n in r.reactants] == ["he3"]
+        )
+        modified = ModifiedRate(original)
+        nested = ModifiedRate(modified)
+
+        assert original.use_ye_weighting is True
+        assert modified.use_ye_weighting is True
+        assert nested.use_ye_weighting is True
+        assert modified.dens_exp == original.dens_exp == 1
+        assert nested.dens_exp == original.dens_exp == 1
+
+        he3 = Nucleus("he3")
+        for rho in (1.e2, 1.e6, 1.e9):
+            for x_he3 in (0.2, 0.5, 0.85):
+                comp = Composition(["he3", "t"])
+                comp.set_dict({"he3": x_he3, "t": 1.0 - x_he3})
+                state = ThermoState(rho=rho, T=1.e8, comp=comp)
+
+                orig_flux = original.eval_full_rate(state)
+                assert modified.eval_full_rate(state) == approx(orig_flux, rel=1.e-12)
+                assert nested.eval_full_rate(state) == approx(orig_flux, rel=1.e-12)
+
+                orig_jac = original.eval_jacobian_term(state, he3)
+                assert modified.eval_jacobian_term(state, he3) == approx(orig_jac, rel=1.e-12)
+
+        # Also verify a two-body electron-capture rate (p + p + e- -> d + nu)
+        # both unchanged and with modified products/stoichiometry.
+        _, rpep = reaclib_library.get_rate_by_name("p(p,)d")
+        mod_pep_same = ModifiedRate(rpep)
+        mod_pep_he3 = ModifiedRate(rpep,
+                                   new_products=["he3"],
+                                   stoichiometry={Nucleus("p"): 3},
+                                   rate_source=rpep.src)
+
+        assert rpep.use_ye_weighting is True
+        assert mod_pep_same.use_ye_weighting is True
+        assert mod_pep_he3.use_ye_weighting is True
+        assert mod_pep_same.dens_exp == rpep.dens_exp == 2
+        assert mod_pep_he3.dens_exp == rpep.dens_exp == 2
+
+        comp_pep = Composition(["p", "d", "he3"])
+        comp_pep.set_dict({"p": 0.7, "d": 0.1, "he3": 0.2})
+        state_pep = ThermoState(rho=1.e2, T=1.5e7, comp=comp_pep)
+        pep_flux = rpep.eval_full_rate(state_pep)
+        assert mod_pep_same.eval_full_rate(state_pep) == approx(pep_flux, rel=1.e-12)
+        assert mod_pep_he3.eval_full_rate(state_pep) == approx(pep_flux, rel=1.e-12)
+
+    def test_starlib_electron_capture_ye_weighting(self, starlib_library):
+        """ModifiedRate preserves use_ye_weighting and dens_exp for StarLib electron captures."""
+
+        original = next(
+            r for r in starlib_library.get_rates()
+            if r.use_ye_weighting and
+            [n.raw for n in r.reactants] == ["he3"]
+        )
+        modified = ModifiedRate(original)
+
+        assert modified.use_ye_weighting is True
+        assert modified.dens_exp == original.dens_exp == 1
+
+        comp = Composition(["he3", "t"])
+        comp.set_dict({"he3": 0.4, "t": 0.6})
+        state = ThermoState(rho=1.e6, T=1.e8, comp=comp)
+        assert modified.eval_full_rate(state) == approx(original.eval_full_rate(state), rel=1.e-12)
+
+    def test_tabular_electron_capture_no_extra_ye_weighting(self, tabular_library):
+        """Wrapping a TabularWeakRate electron capture must not add an extra rho * Ye factor."""
+
+        original = next(
+            r for r in tabular_library.get_rates()
+            if r.weak_type == "electron_capture"
+        )
+        modified = ModifiedRate(original)
+
+        assert original.use_ye_weighting is False
+        assert modified.weak_type == "electron_capture"
+        assert modified.use_ye_weighting is False
+        assert modified.dens_exp == original.dens_exp == 0
+        assert "ye(Y)" not in modified.ydot_string_py()
+        assert "rho" not in modified.ydot_string_py()
+
+        reactant = original.reactants[0]
+        product = original.products[0]
+        for rho in (1.e7, 1.e9):
+            for x_r in (0.3, 0.7):
+                comp = Composition([reactant, product])
+                comp.set_dict({reactant: x_r, product: 1.0 - x_r})
+                state = ThermoState(rho=rho, T=1.e9, comp=comp)
+                assert modified.eval_full_rate(state) == approx(
+                    original.eval_full_rate(state), rel=1.e-12
+                )
 
 
 class TestReacLibCompare:
