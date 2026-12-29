@@ -1291,7 +1291,8 @@ class StarLibLibrary(Library):
                 sigma = log_block[:, 2]
 
                 # Create rate
-                rate = StarLibRate(log_t9, log_rate, sigma, rng=rng,
+                p = 0.0 if rng is None else rng.normal()
+                rate = StarLibRate(log_t9, log_rate, sigma, p=p,
                                    reactants=rate_info["reactants"],
                                    products=rate_info["products"],
                                    Q=rate_info["Q"],
@@ -1353,12 +1354,12 @@ class StarLibLibrary(Library):
         rng = np.random.default_rng(seed=self.seed)
 
         for rate in self._rates.values():
-            rate.sample_rates(rng=rng)
+            rate.sample_data(p=rng.normal())
 
     def unsample(self):
         """Restore rates to median values."""
         for rate in self._rates.values():
-            rate.sample_rates()
+            rate.sample_data()
 
 
 class SuzukiLibrary(TabularWeakLibrary):
