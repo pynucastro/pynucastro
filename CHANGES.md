@@ -23,6 +23,7 @@
       to composition (#1616)
     * `PythonNetwork` now uses a `rates[]` array in `RateEval` (#1639)
     * store `log_scor` in `RateEval` in `PythonNetwork` (#1658)
+    * some cleaning of `StarLibRate` and better plotting (#1677)
 
   * `Library` :
 
@@ -40,12 +41,16 @@
     * make `_rate_name_to_nuc` more flexible (#1647)
     * sync `ReacLibRate.plot()` and `TemperatureTabularRate.plot()`
       (#1661)
+    * allow `TabularWeakRate` to be evaluated outside of table range
+      (#1676)
 
   * nuclei / screening / partition functions:
 
     * setup `Composition` from dictionaries (#1626)
     * preserve nuclei in the order they're input in `bin_as` (#1651)
     * add a Segre chart plot (#1673)
+    * define expected behavior for NSE protons in
+      `Composition.bin_as()` (#1678)
 
   * EOS:
 
