@@ -25,7 +25,7 @@ These are the most important:
      The method :py:meth:`RateCollection.get_rates <pynucastro.networks.rate_collection.RateCollection.get_rates>` returns this list.
 
 * ``RateCollection.all_rates`` : this is the list of every rate that will be evaluated
-  when integrating the network, including those that are *hidden* (i.e., part of ``ApproximateRate``, ``ModifiedRate``, or ``BranchedRate``).
+  when integrating the network, including those that are *hidden* (i.e., part of ``ApproximateRate``, ``BetaLimitedRate``, ``BlendedRate``, ``ModifiedRate``, or ``BranchedRate``).
 
   The rates that are *hidden*, and therefore do not appear in ``RateCollection.rates``
   are identified by ``RateCollection._classify_hidden_rate``, and they are given the 
@@ -71,6 +71,7 @@ the rates in the following order:
   and :py:obj:`StarLibRate <pynucastro.rates.starlib_rate.StarLibRate>`
 * custom rates (in python only)
 * :py:obj:`BetaLimitedRate <pynucastro.rates.beta_limited_rate.BetaLimitedRate>`
+* :py:obj:`BlendedRate <pynucastro.rates.blended_rate.BlendedRate>`
 * :py:obj:`ModifiedRate <pynucastro.rates.modified_rate.ModifiedRate>`
 * :py:obj:`BranchedRate <pynucastro.rates.branched_rate.BranchedRate>`
 * :py:obj:`DerivedRate <pynucastro.rates.derived_rate.DerivedRate>`

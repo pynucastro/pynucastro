@@ -128,6 +128,10 @@ reaction rates.  The core rate classes are:
   a container that holds an underlying rate and limits it based on
   one of more beta-decays that are part of a rate sequence.
 
+* :py:obj:`BlendedRate <pynucastro.rates.blended_rate.BlendedRate>` :
+  a container that linearly blends a low-temperature weak rate with a
+  high-temperature tabulated weak rate over a temperature interval.
+
 * :py:obj:`BranchedRate <pynucastro.rates.branched_rate.BranchedRate>` :
   a container that holds an underlying rate and rates that affect the
   endpoint branching.
@@ -206,11 +210,12 @@ from pynucastro.networks import (AmrexAstroCxxNetwork, BaseCxxNetwork,
                                  SympyRates, common_networks, network_helper)
 from pynucastro.nucdata import (Composition, Nucleus, get_all_nuclei,
                                 get_nuclei_in_range)
-from pynucastro.rates import (ApproximateRate, BranchedRate, DerivedRate,
-                              FFNLibrary, LangankeLibrary, Library,
-                              ModifiedRate, OdaLibrary, PruetFullerLibrary,
-                              Rate, RateFilter, ReacLibLibrary, StarLibLibrary,
-                              SuzukiLibrary, TabularWeakLibrary, Tfactors,
-                              ThermoState, full_library, load_rate)
+from pynucastro.rates import (ApproximateRate, BlendedRate, BranchedRate,
+                              DerivedRate, FFNLibrary, LangankeLibrary,
+                              Library, ModifiedRate, OdaLibrary,
+                              PruetFullerLibrary, Rate, RateFilter,
+                              ReacLibLibrary, StarLibLibrary, SuzukiLibrary,
+                              TabularWeakLibrary, Tfactors, ThermoState,
+                              full_library, load_rate)
 from pynucastro.reduction import drgep, sens_analysis
 from pynucastro.screening import make_plasma_state, make_screen_factors

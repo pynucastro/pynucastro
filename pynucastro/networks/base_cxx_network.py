@@ -29,6 +29,7 @@ from pynucastro.utils import pynucastro_version
 # dict to convert rate type to the C++ namespace
 namespaces = {"ApproximateRate": "approximate_rates",
               "BetaLimitedRate": "beta_limited_rates",
+              "BlendedRate": "blended_rates",
               "BranchedRate": "branched_rates",
               "DerivedRate": "derived_rates",
               "ModifiedRate": "modified_rates",
@@ -124,6 +125,7 @@ class BaseCxxNetwork(ABC, RateCollection):
         self.ftags['<fill_all_weak_rates>'] = self._fill_all_weak_rates
         self.ftags['<approx_rate_functions>'] = self._approx_rate_functions
         self.ftags['<beta_limited_rate_functions>'] = self._beta_limited_rate_functions
+        self.ftags['<blended_rate_functions>'] = self._blended_rate_functions
         self.ftags['<branched_rate_functions>'] = self._branched_rate_functions
         self.ftags['<derived_rate_functions>'] = self._derived_rate_functions
         self.ftags['<modified_rate_functions>'] = self._modified_rate_functions
@@ -526,8 +528,13 @@ class BaseCxxNetwork(ABC, RateCollection):
 
         weak_rates += weak_branched_beta_rates_children
 
-        # include all tabular rates
+        # include all tabular and blended rates (plus any children)
         weak_rates += self.tabular_rates
+        weak_rates += self.blended_rates
+        for br in self.blended_rates:
+            for cr in br.get_child_rates():
+                if cr not in weak_rates:
+                    weak_rates.append(cr)
 
         return weak_rates
 
@@ -722,6 +729,9 @@ class BaseCxxNetwork(ABC, RateCollection):
 
     def _beta_limited_rate_functions(self, n_indent, of):
         self._write_rate_functions(n_indent, of, self.beta_limited_rates)
+
+    def _blended_rate_functions(self, n_indent, of):
+        self._write_rate_functions(n_indent, of, self.blended_rates)
 
     def _derived_rate_functions(self, n_indent, of):
         self._write_rate_functions(n_indent, of, self.derived_rates)

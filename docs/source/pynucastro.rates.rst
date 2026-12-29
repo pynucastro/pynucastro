@@ -16,6 +16,7 @@ Submodules
    pynucastro.rates.approximate_rates
    pynucastro.rates.aprox_family_rates
    pynucastro.rates.beta_limited_rate
+   pynucastro.rates.blended_rate
    pynucastro.rates.branched_rate
    pynucastro.rates.derived_rate
    pynucastro.rates.files
