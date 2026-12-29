@@ -248,10 +248,11 @@ presently supported in pynucastro.
 Sampling
 ^^^^^^^^
 
-Upon creation, instances of ``StarLibRate`` sample log rates across the
-temperature grid given the lognormal distributions and a rng seed.
-The :py:func:`sample_rates <pynucastro.rates.starlib_rate.StarLibRate.sample_rates>`
-can be used to resample the rates in the library.
+By default, ``StarLibLibrary`` uses the median rates.  Passing a seed
+to the constructor samples each rate from its lognormal distribution
+using the same Gaussian deviate across all temperatures for that rate.
+To resample all rates in the library, call
+:py:meth:`~pynucastro.rates.library.StarLibLibrary.resample`.
 
 
 Tabulated Weak Rates

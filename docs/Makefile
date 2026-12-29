@@ -2,7 +2,7 @@
 #
 
 # You can set these variables from the command line.
-SPHINXOPTS    =
+SPHINXOPTS    = -n
 SPHINXBUILD   = sphinx-build
 SPHINXPROJ    = pynucastro
 SOURCEDIR     = source
@@ -20,12 +20,13 @@ SKIP_EXECUTE ?=
 # "make mode" option.  $(O) is meant as a shortcut for $(SPHINXOPTS).
 %: Makefile
 
-# Reuse the generated citation and changelog when execution is skipped.
-ifneq ($(SKIP_EXECUTE),TRUE)
-	# download the current zenodo bibtex cite
-	curl -L -H 'Accept: application/x-bibtex' https://zenodo.org/api/records/1202434 > source/zenodo.bibtex.txt
-	python parse_changelog.py ../CHANGES.md > source/changelog.md
-endif
+# Reuse existing files when skipping notebooks, but support a fresh checkout.
+	if [ "$(SKIP_EXECUTE)" != TRUE ] || [ ! -s source/zenodo.bibtex.txt ]; then \
+		curl -L -H 'Accept: application/x-bibtex' https://zenodo.org/api/records/1202434 > source/zenodo.bibtex.txt; \
+	fi
+	if [ "$(SKIP_EXECUTE)" != TRUE ] || [ ! -s source/changelog.md ]; then \
+		python parse_changelog.py ../CHANGES.md > source/changelog.md; \
+	fi
 	python authors.py
 	@$(SPHINXBUILD) -M $@ "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
