@@ -33,7 +33,7 @@ def mpi_importer():
     try:
         from mpi4py import \
             MPI  # pylint: disable=import-outside-toplevel  # noqa: PLC0415
-    except (ModuleNotFoundError, ImportError) as e:
+    except (ModuleNotFoundError, ImportError, RuntimeError) as e:
         MPI = FailedMPIImport(e)
 
     return MPI

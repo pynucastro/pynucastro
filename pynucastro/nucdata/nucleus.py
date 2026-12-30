@@ -3,6 +3,8 @@
 import re
 from pathlib import Path
 
+import matplotlib as mpl
+
 from pynucastro.constants import constants
 from pynucastro.nucdata.elements import PeriodicTable, UnidentifiedElement
 from pynucastro.nucdata.halflife_table import HalfLifeTable
@@ -558,3 +560,97 @@ def get_all_nuclei():
         nuc_list.append(Nucleus(nuc))
 
     return nuc_list
+
+
+def _add_squares(ax, nuclei, width, color='black', hatch=None, background_color='white'):
+    if not isinstance(background_color, list):
+        background_color = [background_color]*len(nuclei)
+    patchlist = []
+    for n, b in zip(nuclei, background_color):
+        if hatch is not None:
+            patchlist.append(mpl.patches.Rectangle((n.Z-width/2, n.N-width/2), width, width, fill=True, facecolor=b, edgecolor=color))
+        else:
+            patchlist.append(mpl.patches.Rectangle((n.Z-width/2, n.N-width/2), width, width, fill=True, color=color))
+    ax.add_collection(mpl.collections.PatchCollection(patchlist, match_original=True, hatch=hatch))
+
+
+def nuclei_plot_segre(nuclei, approx_nuclei=None, inert_nuclei=None, zoom=True, title=None, outfile=None):
+    """Make a plot of the listed nuclei against a background of all
+    known stable and unstable isotopes. This format was first published
+    by Emilio Segrè in 1945.
+
+    Parameters
+    ----------
+    nuclei : list(Nucleus)
+        the isotopes to highlight on the chart. Passing an empty list
+        shows the full Segrè chart
+    approx_nuclei : list(Nucleus)
+        isotopes to color with an X hatching
+    inert_nuclei : list(Nucleus)
+        isotopes to color with a dotted hatching
+    zoom : bool
+        whether to center the chart on the highlighted elements only
+    title : str
+        adds a title to the chart
+    outfile : str
+        outputs the chart to this file name
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+
+    """
+
+    width = 0.84
+    color_unstab = "#ffc59e"
+    color_stable = "#bdb9b9"
+    color_select = "#991e1e"
+
+    isotopes_all = [Nucleus.from_Z_A(Z, A) for A, Z in _mass_table.mass_diff]
+    isotopes_stable = [Nucleus.from_Z_A(Z, A) for (A, Z), tau in _halflife_table.halflife.items() if tau == 'stable']
+
+    max_Z = max(nuc.Z for nuc in isotopes_all)
+    max_N = max(nuc.N for nuc in isotopes_all)
+    if zoom and len(nuclei) > 0:
+        max_Z = max(nuc.Z for nuc in nuclei)
+        max_N = max(nuc.N for nuc in nuclei)
+
+    fig, ax = mpl.pyplot.subplots(figsize=(10, 12))
+
+    _add_squares(ax, isotopes_all, width, color=color_unstab)
+    _add_squares(ax, isotopes_stable, width, color=color_stable)
+    _add_squares(ax, nuclei, width, color=color_select)
+    if approx_nuclei is not None:
+        background_color = [color_stable if n in isotopes_stable else color_unstab for n in approx_nuclei]
+        _add_squares(ax, approx_nuclei, width, color=color_select, hatch='xx', background_color=background_color)
+    if inert_nuclei is not None:
+        background_color = [color_stable if n in isotopes_stable else color_unstab for n in inert_nuclei]
+        _add_squares(ax, inert_nuclei, width, color=color_select, hatch='..', background_color=background_color)
+
+    ax.set_aspect('equal')
+    ax.set_xlim(-2, max_Z + 4)
+    ax.set_ylim(-2, max_N + 4)
+    ax.set_xlabel('Z (protons)')
+    ax.set_ylabel('N (neutrons)')
+
+    if title is not None:
+        ax.set_title(title)
+
+    mpl.pyplot.tight_layout()
+
+    handles = ([
+        mpl.patches.Patch(label='Nuclei in selection', fill=True, color=color_select)
+    ] if len(nuclei) > 0 else []) + ([
+        mpl.patches.Patch(label='Approximated-out nuclei', fill=True, edgecolor=color_select, facecolor='white', hatch='xx')
+    ] if approx_nuclei is not None else []) + ([
+        mpl.patches.Patch(label='Inert nuclei', fill=True, edgecolor=color_select, facecolor='white', hatch='..')
+    ] if inert_nuclei is not None else []) + [
+        mpl.patches.Patch(label='Stable', fill=True, color=color_stable),
+        mpl.patches.Patch(label='Unstable', fill=True, color=color_unstab),
+    ]
+    ax.legend(handles=handles, loc='lower right', frameon=False)
+
+    if outfile is not None:
+        fig.savefig(outfile)
+
+    return fig

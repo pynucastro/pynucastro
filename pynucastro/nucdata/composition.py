@@ -95,6 +95,12 @@ class Composition(collections.UserDict):
             super().__init__({Nucleus.cast(k): small for k in nuclei})
         except TypeError:
             raise ValueError("must supply an iterable of Nucleus objects or strings") from None
+        if isinstance(nuclei, dict):
+            self.set_dict(nuclei)
+            if init is not None:
+                warnings.warn(f"nuclei mass fractions are being overwritten by init method {init}",
+                      UserWarning,
+                      stacklevel=2)
 
         if init == "uniform":
             self.set_equal()
@@ -233,7 +239,7 @@ class Composition(collections.UserDict):
 
     def set_array(self, arr):
         """Set the mass fractions of all species to the values
-        in arr, `get_nuclei()`
+        in arr, ordered the same as `get_nuclei()`
 
         .. deprecated:: 3.1 ``set_array`` has been deprecated.  Use
            ``set_nuc`` instead.  ``set_array`` will be
@@ -246,15 +252,34 @@ class Composition(collections.UserDict):
 
         """
 
-        warnings.warn("set_array is deprecated, use set_nuc instead",
+        warnings.warn("set_array is deprecated, use set_nuc or set_dict instead",
                       DeprecationWarning,
                       stacklevel=2)
 
         self._set_array(arr)
 
+    def set_dict(self, d):
+        """Set the mass fractions of all species to the values
+        in dictionary d, with associated keys marking the
+        nuclei of type Nucleus or string
+
+        Parameters
+        ----------
+        d : dict
+            keys : Nucleus, str
+            values : input values of mass fractions
+        """
+
+        for nuc, xval in d.items():
+            self.set_nuc(Nucleus.cast(nuc), xval)
+
     def set_molar_array(self, arr):
         """Set the molar fractions of all species to the values
-        in arr, `get_nuclei()`
+        in arr, ordered the same as `get_nuclei()`
+
+        .. deprecated:: 3.3 ``set_molar_array`` has been deprecated.  Use
+           ``set_molar_dict`` instead.  ``set_molar_array`` will be
+           removed in version 3.4.
 
         Parameters
         ----------
@@ -263,10 +288,29 @@ class Composition(collections.UserDict):
 
         """
 
+        warnings.warn("set_molar_array is deprecated, use set_molar_dict instead",
+                      DeprecationWarning,
+                      stacklevel=2)
+
         As = np.array([n.A for n in self])
 
         for i, k in enumerate(self):
             self[k] = float(arr[i] * As[i])
+
+    def set_molar_dict(self, d):
+        """Set the molar fractions of all species to the values
+        in dictionary d, with associated keys marking the
+        nuclei of type Nucleus or string
+
+        Parameters
+        ----------
+        d : dict
+            keys : Nucleus, str
+            values : input values of mass fractions
+        """
+
+        for nuc, yval in d.items():
+            self.set_molar(Nucleus.cast(nuc), yval)
 
     def set_all(self, xval: float):
         """Set all species to the same scalar value.
@@ -318,6 +362,17 @@ class Composition(collections.UserDict):
         xval: float
         """
         self[name] = xval
+
+    def set_molar(self, name, yval: float):
+        """Set nuclei name to the molar fraction yval.
+
+        Parameters
+        ----------
+        name : Nucleus
+            the nucleus to set
+        molar: float
+        """
+        self[name] = yval * Nucleus.cast(name).A
 
     def normalize(self, *, half_life_thresh=None):
         """Normalize the mass fractions to sum to 1.
@@ -418,17 +473,19 @@ class Composition(collections.UserDict):
         Returns
         -------
         new_composition : Composition
-            The new binned composition
+            The new binned composition preserving the order
+            given in `nuclei`
         """
 
         nuclei = Nucleus.cast_list(nuclei)
         exclude = Nucleus.cast_list(exclude, allow_None=True)
-
-        # sort the input nuclei by A, then Z
-        nuclei.sort(key=lambda n: (n.A, n.Z))
+        touch = nuclei.copy()
 
         # create the new composition
         new_comp = Composition(nuclei)
+
+        # sort the input nuclei by A, then Z
+        nuclei.sort(key=lambda n: (n.A, n.Z))
 
         # first do any exact matches if we provided an exclude list
         if exclude is None:
@@ -445,6 +502,7 @@ class Composition(collections.UserDict):
                 new_comp[ex_nuc] = self[ex_nuc]
                 if verbose:
                     print(f"storing {ex_nuc} as {ex_nuc}")
+                touch.remove(ex_nuc)
 
             else:
                 raise ValueError("cannot use exclude if nucleus is not present in both the original and new compostion")
@@ -459,10 +517,17 @@ class Composition(collections.UserDict):
                 continue
 
             candidates = [q for q in nuclei if old_n.A >= q.A]
+            if old_n in nuclei:
+                # special case if we're introducing p_nse
+                if old_n == Nucleus("p") and Nucleus("p_nse") in nuclei and Nucleus("p_nse") not in self.keys():
+                    match_nuc = Nucleus("p_nse")
+                else:
+                    match_nuc = old_n
+
             # if candidates is empty, then all of the nuclei are heavier than
             # old_n, so just put its composition in the first new nucleus
             # (which will be the lightest)
-            if not candidates:
+            elif not candidates:
                 match_nuc = nuclei[0]
             else:
                 max_A = max(q.A for q in candidates)
@@ -483,7 +548,13 @@ class Composition(collections.UserDict):
 
             if verbose:
                 print(f"storing {old_n} as {match_nuc}")
+            if match_nuc in touch:
+                touch.remove(match_nuc)
             new_comp[match_nuc] += v
+
+        if verbose:
+            for n in touch:
+                print(f"initializing {n} as 0")
 
         return new_comp
 

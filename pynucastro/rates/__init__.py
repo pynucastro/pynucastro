@@ -12,8 +12,8 @@ from .files import RateFileError, _find_rate_file
 from .known_duplicates import find_duplicate_rates, is_allowed_dupe
 from .library import (FFNLibrary, LangankeLibrary, Library, OdaLibrary,
                       PruetFullerLibrary, RateFilter, ReacLibLibrary,
-                      StarLibLibrary, SuzukiLibrary, TabularLibrary,
-                      TabularWeakLibrary, full_library)
+                      StarLibLibrary, SuzukiLibrary, TabularWeakLibrary,
+                      full_library)
 from .modified_rate import ModifiedRate
 from .rate import (BaryonConservationError, Rate, RatePair, Tfactors,
                    ThermoState, need_state)
