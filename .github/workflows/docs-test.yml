@@ -1,12 +1,13 @@
 name: docs build
 
-# only run if something in the docs/ directory changed
 on:
   pull_request:
     branches:
       - main
     paths:
       - 'docs/**'
+      - 'pynucastro/**/*.py'
+      - '!pynucastro/**/tests/**'
   workflow_dispatch:
 
 concurrency:
@@ -19,6 +20,16 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Skip notebook execution unless a docs notebook changed
+        if: github.event_name == 'pull_request'
+        run: |
+          # Compare the PR merge commit with its base branch parent.
+          if git diff --quiet HEAD^1 HEAD -- ':(glob)docs/**/*.ipynb'; then
+            echo "SKIP_EXECUTE=TRUE" >> "$GITHUB_ENV"
+          fi
 
       - name: Install pandoc and doxygen
         run: |
