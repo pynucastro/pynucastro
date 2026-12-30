@@ -52,8 +52,6 @@
     * define expected behavior for NSE protons in
       `Composition.bin_as()` (#1678)
 
-  * EOS:
-
   * git / project infrastructure:
 
     * also build website / docs when we push a tag (#1636)
@@ -70,6 +68,7 @@
     * add URL to latest citation (#1652)
     * add author info to docs (#1662)
     * update comparison plot in `alternate_rates` doc (#1675)
+    * fix a type reference (#1680)
 
   * testing:
 
