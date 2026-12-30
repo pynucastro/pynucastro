@@ -101,13 +101,19 @@ This is computed as:
 
 
 
-``ApproximateRate``
--------------------
+``ApproximateRate`` and ``BetaLimitedRate``
+-------------------------------------------
 
 For some rate approximations, the composition appears explicitly in
-the effective rate, $\lambda$.  In this case, we need to also need to
-compute $\partial\lambda/\partial Y_j$.  An example of such a rate is the
-:py:obj:`ApproximateRate <pynucastro.rates.approximate_rates.ApproximateRate>` for $(nn,\gamma)$.
+the effective rate, $\lambda$.  In this case, we also need to
+compute $\partial\lambda/\partial Y_j$.  Examples of such rates are
+:py:obj:`ApproximateRate <pynucastro.rates.approximate_rates.ApproximateRate>`
+for $(nn,\gamma)$ and
+:py:obj:`BetaLimitedRate <pynucastro.rates.beta_limited_rate.BetaLimitedRate>`
+(which caps a two-body capture rate at $\lambda_\beta / (\rho Y_\mathrm{limiter})$),
+as well as :py:obj:`ModifiedRate <pynucastro.rates.modified_rate.ModifiedRate>`
+and :py:obj:`BranchedRate <pynucastro.rates.branched_rate.BranchedRate>`
+wrappers composed around them.
 
 For this type of rate, the flux is:
 
@@ -125,19 +131,20 @@ In a rate class, we set ``Rate.rate_comp_dependence`` to a list of the
 nuclei that the rate ($\lambda$) depends on internally.  This
 indicates that we need to compute this derivative.
 
-The rate class itself will then compute the explicit $\partial\lambda/\partial Y_j$ term
-and store it in the python ``RateEval`` class or the C++ ``rate_derivs_t`` struct.
+The rate class itself computes the explicit $\partial\lambda/\partial Y_j$ term
+via :py:meth:`Rate.eval_rate_comp_deriv <pynucastro.rates.rate.Rate.eval_rate_comp_deriv>`
+and stores it in the python ``RateEval`` class or the C++ ``rate_derivs_t`` struct.
 
 Status of this term:
 
 * ``RateCollection`` : included directly in
-  :py:meth:`ApproximateRate.eval_jacobian_term
-  <pynucastro.rates.approximate_rates.ApproximateRate.eval_jacobian_term>`
+  :py:meth:`Rate.eval_jacobian_term <pynucastro.rates.rate.Rate.eval_jacobian_term>`
+  via :py:meth:`Rate.eval_rate_comp_deriv <pynucastro.rates.rate.Rate.eval_rate_comp_deriv>`
 * ``PythonNetwork`` : included when the Jacobian is assembled in
   :py:meth:`PythonNetwork.full_jacobian_element_string
   <pynucastro.networks.python_network.PythonNetwork.full_jacobian_element_string>`
 * ``AmrexAstroCxxNetwork`` / ``SimpleCxxNetwork`` : stored in
-  ``rate_derivs_t`` in the ``ApproximateRate`` evaluation and used
+  ``rate_derivs_t`` during rate evaluation and used
   symbolically using the SymPy methods in
   :py:meth:`BaseCxxNetwork.compose_jacobian
   <pynucastro.networks.base_cxx_network.BaseCxxNetwork.compose_jacobian>`

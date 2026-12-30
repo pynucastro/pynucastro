@@ -87,6 +87,15 @@ class BranchedRate(Rate):
         # need to set rate_eval_needs_rho and rate_eval_needs_comp
         assert self.primary_branch.reactants == self.other_branch.reactants
 
+        comp_deps = []
+        for child in (self.underlying_rate, self.primary_branch, self.other_branch):
+            if child.rate_comp_dependence:
+                for nuc in child.rate_comp_dependence:
+                    if nuc not in comp_deps:
+                        comp_deps.append(nuc)
+        if comp_deps:
+            self.rate_comp_dependence = comp_deps
+
         self._set_print_representation()
 
     def _set_screening(self):
@@ -112,9 +121,13 @@ class BranchedRate(Rate):
         new.products = list(self.products)
         if self.stoichiometry:
             new.stoichiometry = dict(self.stoichiometry)
+        if self.rate_comp_dependence is not None:
+            new.rate_comp_dependence = list(self.rate_comp_dependence)
 
-        # copy the original rate
+        # copy the child rates
         new.underlying_rate = copy.copy(self.underlying_rate)
+        new.primary_branch = copy.copy(self.primary_branch)
+        new.other_branch = copy.copy(self.other_branch)
 
         return new
 
@@ -182,6 +195,54 @@ class BranchedRate(Rate):
 
         return f * r0
 
+    def eval_rate_comp_deriv(self, state, y_i, *, screen_func=None):
+        """Evaluate ∂λ/∂Y_i for the branched rate from the explicit
+        composition dependence of its underlying rate and branches.
+
+        Parameters
+        ----------
+        state : ThermoState
+            ThermoState containing relevant thermodynamic information used to
+            evaluate rates. It knows about (rho, T, composition).
+        y_i : Nucleus
+            the nucleus we are differentiating with respect to
+        screen_func : Callable
+            one of the screening functions from :py:mod:`pynucastro.screening`
+            -- if provided, then the derivative will include the screening
+            correction.
+
+        Returns
+        -------
+        float
+
+        """
+
+        if not self.rate_comp_dependence or y_i not in self.rate_comp_dependence:
+            return 0.0
+
+        T = state.T
+        rho = state.rho
+        comp = state.comp
+
+        r0 = self.underlying_rate.eval(T, rho=rho, comp=comp,
+                                       screen_func=screen_func)
+        r_prim_br = self.primary_branch.eval(T, rho=rho, comp=comp,
+                                             screen_func=screen_func)
+        r_other_br = self.other_branch.eval(T, rho=rho, comp=comp,
+                                            screen_func=screen_func)
+        denom = r_prim_br + r_other_br
+        f = r_prim_br / denom
+
+        dr0_dY = self.underlying_rate.eval_rate_comp_deriv(state, y_i,
+                                                           screen_func=screen_func)
+        dr_prim_dY = self.primary_branch.eval_rate_comp_deriv(state, y_i,
+                                                              screen_func=screen_func)
+        dr_other_dY = self.other_branch.eval_rate_comp_deriv(state, y_i,
+                                                             screen_func=screen_func)
+
+        df_dY = (dr_prim_dY - f * (dr_prim_dY + dr_other_dY)) / denom
+        return f * dr0_dY + df_dY * r0
+
     def get_effective_screening_pairs(self):
         """Return the net set of screening pairs for a rate, after
         canceling out any other pairs.  This will be used in computing
@@ -233,7 +294,29 @@ class BranchedRate(Rate):
         fstring += f"    r_prim_br = rate_eval.rates[RateIdx.{self.primary_branch.fname}]\n"
         fstring += f"    r_other_br = rate_eval.rates[RateIdx.{self.other_branch.fname}]\n\n"
         fstring += "    f = r_prim_br / (r_prim_br + r_other_br)\n"
-        fstring += f"    rate_eval.rates[RateIdx.{self.fname}] = f * r0\n\n"
+        fstring += f"    rate_eval.rates[RateIdx.{self.fname}] = f * r0\n"
+        if self.rate_comp_dependence:
+            for nuc in self.rate_comp_dependence:
+                cidx = nuc.cindex()
+                u_has = bool(self.underlying_rate.rate_comp_dependence and
+                             nuc in self.underlying_rate.rate_comp_dependence)
+                p_has = bool(self.primary_branch.rate_comp_dependence and
+                             nuc in self.primary_branch.rate_comp_dependence)
+                o_has = bool(self.other_branch.rate_comp_dependence and
+                             nuc in self.other_branch.rate_comp_dependence)
+                if not p_has and not o_has:
+                    fstring += (f"    rate_eval.drate_{self.fname}_dY{cidx} = "
+                                f"f * rate_eval.drate_{self.underlying_rate.fname}_dY{cidx}\n")
+                else:
+                    dr0 = f"rate_eval.drate_{self.underlying_rate.fname}_dY{cidx}" if u_has else "0.0"
+                    dr_p = f"rate_eval.drate_{self.primary_branch.fname}_dY{cidx}" if p_has else "0.0"
+                    dr_o = f"rate_eval.drate_{self.other_branch.fname}_dY{cidx}" if o_has else "0.0"
+                    fstring += f"    dr0_dY = {dr0}\n"
+                    fstring += f"    dr_prim_dY = {dr_p}\n"
+                    fstring += f"    dr_other_dY = {dr_o}\n"
+                    fstring += "    df_dY = (dr_prim_dY - f * (dr_prim_dY + dr_other_dY)) / (r_prim_br + r_other_br)\n"
+                    fstring += f"    rate_eval.drate_{self.fname}_dY{cidx} = f * dr0_dY + df_dY * r0\n"
+        fstring += "\n"
         return fstring
 
     def function_string_cxx(self, dtype="double", specifiers="inline",
@@ -300,6 +383,29 @@ class BranchedRate(Rate):
         fstring += f"    rate_eval.screened_rates(k_{self.fname}) = rate;\n"
         fstring += "    if constexpr (std::is_same_v<T, rate_derivs_t>) {\n"
         fstring += f"        rate_eval.dscreened_rates_dT(k_{self.fname}) = drate_dT;\n"
+        if self.rate_comp_dependence:
+            for nuc in self.rate_comp_dependence:
+                cidx = nuc.cindex()
+                u_has = bool(self.underlying_rate.rate_comp_dependence and
+                             nuc in self.underlying_rate.rate_comp_dependence)
+                p_has = bool(self.primary_branch.rate_comp_dependence and
+                             nuc in self.primary_branch.rate_comp_dependence)
+                o_has = bool(self.other_branch.rate_comp_dependence and
+                             nuc in self.other_branch.rate_comp_dependence)
+                if not p_has and not o_has:
+                    fstring += (f"        rate_eval.drate_{self.fname}_dY{cidx} = "
+                                f"f * rate_eval.drate_{self.underlying_rate.fname}_dY{cidx};\n")
+                else:
+                    dr0 = f"rate_eval.drate_{self.underlying_rate.fname}_dY{cidx}" if u_has else "0.0_rt"
+                    dr_p = f"rate_eval.drate_{self.primary_branch.fname}_dY{cidx}" if p_has else "0.0_rt"
+                    dr_o = f"rate_eval.drate_{self.other_branch.fname}_dY{cidx}" if o_has else "0.0_rt"
+                    fstring += "        {\n"
+                    fstring += f"            {dtype} drdY_0 = {dr0};\n"
+                    fstring += f"            {dtype} drdY_prim_br = {dr_p};\n"
+                    fstring += f"            {dtype} drdY_other_br = {dr_o};\n"
+                    fstring += f"            {dtype} dfdY = (drdY_prim_br - f * (drdY_prim_br + drdY_other_br)) / (r_prim_br + r_other_br);\n"
+                    fstring += f"            rate_eval.drate_{self.fname}_dY{cidx} = f * drdY_0 + dfdY * r0;\n"
+                    fstring += "        }\n"
         fstring += "    }\n"
 
         if not leave_open:

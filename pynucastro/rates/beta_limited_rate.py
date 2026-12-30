@@ -88,6 +88,9 @@ class BetaLimitedRate(Rate):
 
         self.rate_eval_needs_tfactors = False
 
+        # the beta-limited cap introduces an explicit 1 / Y(limiter_nucleus) dependence
+        self.rate_comp_dependence = [self.limiter_nucleus]
+
         self._set_print_representation()
 
     def _set_screening(self):
@@ -111,6 +114,8 @@ class BetaLimitedRate(Rate):
         # override some shallow copies
         new.reactants = list(self.reactants)
         new.products = list(self.products)
+        if self.rate_comp_dependence is not None:
+            new.rate_comp_dependence = list(self.rate_comp_dependence)
 
         # copy the original rate
         new.underlying_rate = copy.copy(self.underlying_rate)
@@ -160,6 +165,59 @@ class BetaLimitedRate(Rate):
         return np.log(self.eval(T, rho=rho, comp=comp,
                                 screen_func=screen_func))
 
+    def _eval_with_comp_deriv(self, T, *, rho=None, comp=None,
+                              screen_func=None):
+        """Evaluate the beta-limited rate and its explicit derivative
+        with respect to ``Y(limiter_nucleus)``.
+
+        When ``rho * Y_limiter > 0`` and
+        ``r0 * rho * Y_limiter >= lambda_beta_tot``, the beta-limited
+        branch is selected, giving
+        ``rate = lambda_beta_tot / (rho * Y_limiter)`` and
+        ``drate_dY = -rate / Y_limiter``.  Otherwise (including when
+        ``Y_limiter <= 0``), the uncapped branch is selected, giving
+        ``rate = r0`` and ``drate_dY = 0.0``.
+
+        Returns
+        -------
+        tuple(float, float)
+            ``(rate, drate_dY_limiter)``
+
+        """
+
+        if rho is None or comp is None:
+            raise ValueError("density and composition need to be provided for beta-limited rate evaluation")
+
+        # evaluate the underlying rate -- this will just be
+        # N_A <σv>
+        r0 = self.underlying_rate.eval(T, rho=rho, comp=comp,
+                                       screen_func=screen_func)
+
+        # evaluate the beta-limiting effective rate
+        lambdas = [rate.eval(T, rho=rho, comp=comp)
+                   for rate in self.beta_limiting_rates]
+
+        # sequential beta waiting times add.
+        lambda_beta_tot = 1.0 / sum(1.0 / lam for lam in lambdas)
+
+        # the limiter reactant in the underlying rate reaction
+        Y_limiter = comp.get_molar()[self.limiter_nucleus]
+        rho_Y_limiter = rho * Y_limiter
+
+        # the core idea here is that the underlying rate flux is evaluated
+        # as F = ρY(ξ)Y(X)λ_{X(ξ,γ)} and the β-limiting rate is evaluated
+        # simply as F = Y(X)λ_β, and for the final rate, we want
+        # F = ρY(ξ)Y(X) min{λ_{X(ξ,γ)}, λ_β/(ρY(ξ))}.
+        # Guard against Y_limiter <= 0 to avoid dividing by zero; at the
+        # exact equality r0 * rho * Y_limiter == lambda_beta_tot we
+        # consistently select the beta-limited branch across all backends.
+        if rho_Y_limiter > 0.0 and r0 * rho_Y_limiter >= lambda_beta_tot:
+            rate = lambda_beta_tot / rho_Y_limiter
+            drate_dY = -rate / Y_limiter
+            return rate, drate_dY
+
+        return r0, 0.0
+
     def eval(self, T, *, rho=None, comp=None,
              screen_func=None):
         """Evaluate the beta-limited rate.
@@ -184,30 +242,44 @@ class BetaLimitedRate(Rate):
 
         """
 
-        if rho is None or comp is None:
-            raise ValueError("density and composition need to be provided for beta-limited rate log_eval")
+        rate, _ = self._eval_with_comp_deriv(T, rho=rho, comp=comp,
+                                             screen_func=screen_func)
+        return rate
 
-        # evaluate the underlying rate -- this will just be
-        # N_A <σv>
-        r0 = self.underlying_rate.eval(T, rho=rho, comp=comp,
-                                       screen_func=screen_func)
+    def eval_rate_comp_deriv(self, state, y_i, *, screen_func=None):
+        """Evaluate ∂λ/∂Y_i for the beta-limited rate with respect to
+        its explicit dependence on ``Y(limiter_nucleus)``.
 
-        # evaluate the beta-limiting effective rate
-        lambdas = [rate.eval(T, rho=rho, comp=comp)
-                   for rate in self.beta_limiting_rates]
+        When the rate is beta-limited (``rho * Y_limiter > 0`` and
+        ``r0 * rho * Y_limiter >= lambda_beta_tot``), this returns
+        ``-lambda_beta_tot / (rho * Y_limiter**2)``.  Otherwise (in the
+        uncapped regime or when ``Y_limiter <= 0``), it returns ``0.0``.
 
-        # sequential beta waiting times add.
-        lambda_beta_tot = 1.0 / sum(1.0 / lam for lam in lambdas)
+        Parameters
+        ----------
+        state : ThermoState
+            ThermoState containing relevant thermodynamic information used to
+            evaluate rates. It knows about (rho, T, composition).
+        y_i : Nucleus
+            the nucleus we are differentiating with respect to
+        screen_func : Callable
+            one of the screening functions from :py:mod:`pynucastro.screening`
+            -- if provided, then the underlying rate evaluation will include
+            the screening correction.
 
-        # the other reactant in the underlying rate reaction
-        Y_limiter = comp.get_molar()[self.limiter_nucleus]
+        Returns
+        -------
+        float
 
-        # the core idea here is that the underlying rate flux is evaluated
-        # as F = ρY(ξ)Y(X)λ_{X(ξ,γ)} and the β-limiting rate is evaluated
-        # simply as F = Y(X)λ_β, and for the final rate, we want
-        # F = ρY(ξ)Y(X) min{λ_{X(ξ,γ)}, λ_β/(ρY(ξ))}
+        """
 
-        return min(r0, lambda_beta_tot / (rho * Y_limiter))
+        if y_i != self.limiter_nucleus:
+            return 0.0
+
+        _, drate_dY = self._eval_with_comp_deriv(state.T, rho=state.rho,
+                                                 comp=state.comp,
+                                                 screen_func=screen_func)
+        return drate_dY
 
     def function_string_py(self):
         """Return a string containing the python function that
@@ -229,13 +301,21 @@ class BetaLimitedRate(Rate):
         fstring += f"    # {self.rid}\n"
         if self.description:
             fstring += f"    # represents the beta-limiting: {self.description}\n\n"
+        fstring += f"    Y_limiter = Y[j{self.limiter_nucleus.raw}]\n"
         fstring += f"    r0 = rate_eval.rates[RateIdx.{self.underlying_rate.fname}]\n"
         fstring += "    lambda_beta_tot = 0.0\n"
         for lam in self.beta_limiting_rates:
             fstring += f"    lambda_beta_tot += 1.0 / rate_eval.rates[RateIdx.{lam.fname}]\n"
         fstring += "    lambda_beta_tot = 1.0 / lambda_beta_tot\n\n"
-        fstring += f"    limited_rate = min(r0, lambda_beta_tot / (rho * Y[j{self.limiter_nucleus.raw}]))\n"
-        fstring += f"    rate_eval.rates[RateIdx.{self.fname}] = limited_rate\n\n"
+        fstring += "    rho_Y_limiter = rho * Y_limiter\n"
+        fstring += "    if rho_Y_limiter > 0.0 and r0 * rho_Y_limiter >= lambda_beta_tot:\n"
+        fstring += "        limited_rate = lambda_beta_tot / rho_Y_limiter\n"
+        fstring += "        drate_dY = -limited_rate / Y_limiter\n"
+        fstring += "    else:\n"
+        fstring += "        limited_rate = r0\n"
+        fstring += "        drate_dY = 0.0\n"
+        fstring += f"    rate_eval.rates[RateIdx.{self.fname}] = limited_rate\n"
+        fstring += f"    rate_eval.drate_{self.fname}_dY{self.limiter_nucleus.cindex()} = drate_dY\n\n"
         return fstring
 
     def function_string_cxx(self, dtype="double", specifiers="inline",
@@ -270,15 +350,14 @@ class BetaLimitedRate(Rate):
             for arg in extra_args:
                 args.append(arg)
 
-        fstring = ""
         fstring = "template <typename T>\n"
         fstring += f"{specifiers}\n"
         fstring += f"void rate_{self.fname}({', '.join(args)}) {{\n\n"
-        fstring += f"    // {self.rid} (beta-limited rate rate)\n\n"
+        fstring += f"    // {self.rid} (beta-limited rate)\n\n"
         if self.description:
             fstring += f"    // represents the beta-limiting: {self.description}\n\n"
 
-        fstring += f"    {dtype} rate{{}}, drate_dT{{}};\n"
+        fstring += f"    {dtype} rate{{}};\n"
 
         fstring += "    // get the molar fraction of the species we care about\n"
         fstring += f"    {dtype} Y_limiter = Y(Species::{self.limiter_nucleus.cindex()});\n"
@@ -289,23 +368,31 @@ class BetaLimitedRate(Rate):
         for lam in self.beta_limiting_rates:
             fstring += f"    lambda_beta_tot += 1.0_rt / rate_eval.screened_rates(k_{lam.fname});\n"
         fstring += "    lambda_beta_tot = 1.0_rt / lambda_beta_tot;\n"
-        fstring += f"    {dtype} rbeta = lambda_beta_tot / (rho * Y_limiter);\n"
-        fstring += "    rate = std::min(r0, rbeta);\n"
+        fstring += f"    {dtype} rho_Y_limiter = rho * Y_limiter;\n"
+        fstring += "    bool is_limited = (rho_Y_limiter > 0.0_rt) && (r0 * rho_Y_limiter >= lambda_beta_tot);\n"
+        fstring += "    if (is_limited) {\n"
+        fstring += "        rate = lambda_beta_tot / rho_Y_limiter;\n"
+        fstring += "    } else {\n"
+        fstring += "        rate = r0;\n"
+        fstring += "    }\n"
+        fstring += f"    rate_eval.screened_rates(k_{self.fname}) = rate;\n"
 
         fstring += "    if constexpr (std::is_same_v<T, rate_derivs_t>) {\n"
-        fstring += "        if (r0 < rbeta) {\n"
-        fstring += f"            drate_dT = rate_eval.dscreened_rates_dT(k_{self.underlying_rate.fname});\n"
-        fstring += "        } else {\n"
+        fstring += f"        {dtype} drate_dT{{}};\n"
+        fstring += f"        {dtype} drate_dY{{}};\n"
+        fstring += "        if (is_limited) {\n"
         fstring += "            drate_dT = 0.0_rt;\n"
         for lam in self.beta_limiting_rates:
             fstring += f"            drate_dT += rate_eval.dscreened_rates_dT(k_{lam.fname}) / amrex::Math::powi<2>(rate_eval.screened_rates(k_{lam.fname}));\n"
-        fstring += "            // note: rbeta already has a 1 / (ρY) scaling, so multiplying by rbeta to get the lambda_beta_tot brings in one too many\n"
-        fstring += "            drate_dT *= amrex::Math::powi<2>(rbeta) * (rho * Y_limiter);\n"
+        fstring += "            // note: rate already has a 1 / (ρY) scaling, so multiplying by rate to get the lambda_beta_tot brings in one too many\n"
+        fstring += "            drate_dT *= amrex::Math::powi<2>(rate) * rho_Y_limiter;\n"
+        fstring += "            drate_dY = -rate / Y_limiter;\n"
+        fstring += "        } else {\n"
+        fstring += f"            drate_dT = rate_eval.dscreened_rates_dT(k_{self.underlying_rate.fname});\n"
+        fstring += "            drate_dY = 0.0_rt;\n"
         fstring += "        }\n"
-        fstring += "    }\n"
-        fstring += f"    rate_eval.screened_rates(k_{self.fname}) = rate;\n"
-        fstring += "    if constexpr (std::is_same_v<T, rate_derivs_t>) {\n"
         fstring += f"        rate_eval.dscreened_rates_dT(k_{self.fname}) = drate_dT;\n"
+        fstring += f"        rate_eval.drate_{self.fname}_dY{self.limiter_nucleus.cindex()} = drate_dY;\n"
         fstring += "    }\n"
 
         if not leave_open:

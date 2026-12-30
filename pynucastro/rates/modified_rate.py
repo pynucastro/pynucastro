@@ -4,6 +4,7 @@ properties have been modified from the original source.
 """
 
 import copy
+import math
 
 import numpy as np
 
@@ -101,6 +102,9 @@ class ModifiedRate(Rate):
         self.rate_eval_needs_logrhoye = self.original_rate.rate_eval_needs_logrhoye
         self.rate_eval_needs_pfcache = self.original_rate.rate_eval_needs_pfcache
 
+        if self.original_rate.rate_comp_dependence:
+            self.rate_comp_dependence = list(self.original_rate.rate_comp_dependence)
+
         self._set_print_representation()
 
     def __copy__(self):
@@ -121,6 +125,8 @@ class ModifiedRate(Rate):
         new.products = list(self.products)
         if self.stoichiometry:
             new.stoichiometry = dict(self.stoichiometry)
+        if self.rate_comp_dependence is not None:
+            new.rate_comp_dependence = list(self.rate_comp_dependence)
 
         # copy the original rate
         new.original_rate = copy.copy(self.original_rate)
@@ -206,6 +212,40 @@ class ModifiedRate(Rate):
 
         return log_rate
 
+    def eval_rate_comp_deriv(self, state, y_i, *, screen_func=None):
+        """Evaluate ∂λ/∂Y_i for the modified rate by forwarding to the
+        underlying original rate and applying this rate's screening
+        factor if requested.
+
+        Parameters
+        ----------
+        state : ThermoState
+            ThermoState containing relevant thermodynamic information used to
+            evaluate rates. It knows about (rho, T, composition).
+        y_i : Nucleus
+            the nucleus we are differentiating with respect to
+        screen_func : Callable
+            one of the screening functions from :py:mod:`pynucastro.screening`
+            -- if provided, then the derivative will include the screening
+            correction.
+
+        Returns
+        -------
+        float
+
+        """
+
+        if not self.rate_comp_dependence or y_i not in self.rate_comp_dependence:
+            return 0.0
+
+        drate_dY = self.original_rate.eval_rate_comp_deriv(state, y_i,
+                                                           screen_func=None)
+        if screen_func is not None:
+            log_scor = self.evaluate_screening(state, screen_func=screen_func)
+            drate_dY *= math.exp(log_scor)
+
+        return drate_dY
+
     def function_string_py(self):
         """Return a string containing the python function that
         computes the rate -- in this case it is the underlying
@@ -229,7 +269,13 @@ class ModifiedRate(Rate):
             fstring += f"    # represents the sequence: {self.description}\n\n"
         cargs = py_rate_func_args(self.original_rate, mode="call", screen_term_pass="log_scor")
         fstring += f"    {self.original_rate.fname}({', '.join(cargs)})\n"
-        fstring += f"    rate_eval.rates[RateIdx.{self.fname}] = rate_eval.rates[RateIdx.{self.original_rate.fname}]\n\n"
+        fstring += f"    rate_eval.rates[RateIdx.{self.fname}] = rate_eval.rates[RateIdx.{self.original_rate.fname}]\n"
+        if self.rate_comp_dependence:
+            for nuc in self.rate_comp_dependence:
+                cidx = nuc.cindex()
+                fstring += (f"    rate_eval.drate_{self.fname}_dY{cidx} = "
+                            f"rate_eval.drate_{self.original_rate.fname}_dY{cidx}\n")
+        fstring += "\n"
         return fstring
 
     def function_string_cxx(self, dtype="double", specifiers="inline",
@@ -281,6 +327,11 @@ class ModifiedRate(Rate):
         fstring += f"    rate_eval.screened_rates(k_{self.fname}) = rate_eval.screened_rates(k_{self.original_rate.fname});\n"
         fstring += "    if constexpr (std::is_same_v<T, rate_derivs_t>) {\n"
         fstring += f"        rate_eval.dscreened_rates_dT(k_{self.fname}) = rate_eval.dscreened_rates_dT(k_{self.original_rate.fname});\n"
+        if self.rate_comp_dependence:
+            for nuc in self.rate_comp_dependence:
+                cidx = nuc.cindex()
+                fstring += (f"        rate_eval.drate_{self.fname}_dY{cidx} = "
+                            f"rate_eval.drate_{self.original_rate.fname}_dY{cidx};\n")
         fstring += "    }\n"
 
         if not leave_open:
