@@ -35,6 +35,7 @@ def cxx_rate_func_args(r, *, mode="definition", dtype="Real"):
         The rate whose function we are working with.
     mode : str
         "definition" if it is for writing the function,
+        "athena" if it is for writing the AthenaK version of the function,
         "call" if it is for calling the function
     dtype : str
         the data type for floating point quantities
@@ -45,7 +46,7 @@ def cxx_rate_func_args(r, *, mode="definition", dtype="Real"):
 
     """
 
-    assert mode in ["definition", "call"]
+    assert mode in ["definition", "athena", "call"]
 
     if dtype == "amrex::Real":
         array_type = "amrex::Array1D"
@@ -73,6 +74,12 @@ def cxx_rate_func_args(r, *, mode="definition", dtype="Real"):
             args.append(f"const {dtype} dlog_scor_dT")
         if r.rate_eval_needs_pfcache:
             args.append("[[maybe_unused]] part_fun::pf_cache_t& pf_cache")
+
+    elif mode == "athena":
+        args = []
+        if r.rate_eval_needs_tfactors:
+            args.append("const tf_t& tfactors")
+        args += [f"{dtype}& rate", f"{dtype}& drate_dT"]
 
     else:
         args = ["rate_eval"]

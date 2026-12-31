@@ -755,6 +755,76 @@ class ReacLibRate(Rate):
 
         return fstring
 
+    def function_athena_string_cxx(self, dtype="Real", specifiers="KOKKOS_INLINE_FUNCTION",
+                                   leave_open=False, extra_args=None):
+        """Return a string containing the C++ function that computes
+        the rate in a form that is compatible with AthenaK.  The
+        (unscreened) rate and its temperature derivative are
+        accumulated into the ``rate`` and ``drate_dT`` arguments, so
+        the caller needs to initialize them to zero.
+
+        Parameters
+        ----------
+        dtype : str
+            The C++ datatype to use for all declarations
+        specifiers : str
+            C++ specifiers to add before each function declaration
+            (i.e. "KOKKOS_INLINE_FUNCTION")
+        leave_open : bool
+            If ``true``, then we leave the function unclosed (no "}"
+            at the end).  This can allow additional functions to add
+            to this output.
+        extra_args : list, tuple
+            A list of strings representing additional arguments that
+            should be appended to the argument list when defining the
+            function interface.
+
+        Returns
+        -------
+        str
+
+        """
+
+        args = cxx_rate_func_args(self, mode="athena", dtype=dtype)
+        if extra_args:
+            args.extend(extra_args)
+
+        fstring = ""
+        fstring += f"{specifiers}\n"
+        fstring += f"void rate_{self.fname}({', '.join(args)}) {{\n\n"
+        fstring += f"  // {self.rid}\n"
+
+        fstring += f"  {dtype} ln_set_rate{{0.0}};\n"
+        fstring += f"  {dtype} dln_set_rate_dT9{{0.0}};\n"
+        fstring += f"  {dtype} set_rate{{0.0}};\n\n"
+
+        for s in self.sets:
+            fstring += f"  // {s.labelprops[0:5]}\n"
+            set_string = s.set_string_cxx(prefix="ln_set_rate", plus_equal=False, with_exp=False)
+            for t in set_string.split("\n"):
+                # constant sets include an AMReX-only helper
+                if t.startswith("amrex::"):
+                    continue
+                fstring += "  " + t + "\n"
+            fstring += "\n"
+
+            dln_set_string_dT9 = s.dln_set_string_dT9_cxx(prefix="dln_set_rate_dT9", plus_equal=False)
+            for t in dln_set_string_dT9.split("\n"):
+                fstring += "  " + t + "\n"
+            fstring += "\n"
+
+            fstring += "  // avoid underflows by zeroing rates in [0.0, 1.e-100]\n"
+            fstring += "  ln_set_rate = Kokkos::fmax(ln_set_rate, -230.0);\n"
+            fstring += "  set_rate = Kokkos::exp(ln_set_rate);\n"
+            fstring += "  rate += set_rate;\n"
+            fstring += "  drate_dT += set_rate * dln_set_rate_dT9 * 1.0e-9;\n\n"
+
+        if not leave_open:
+            fstring += "  return;\n"
+            fstring += "}\n\n"
+
+        return fstring
+
     def log_eval(self, T, *, rho=None, comp=None,
                  screen_func=None):
         """Evaluate the natural log of reaction rate for all the ReacLib sets
