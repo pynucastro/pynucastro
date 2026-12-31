@@ -1,0 +1,223 @@
+#ifndef NUCLEAR_NETWORK_NETWORK_HPP_
+#define NUCLEAR_NETWORK_NETWORK_HPP_
+//========================================================================================
+// AthenaXXX astrophysical plasma code
+// Copyright(C) 2020 James M. Stone <jmstone@ias.edu> and the Athena code team
+// Licensed under the 3-clause BSD License (the "LICENSE")
+//========================================================================================
+//! \file network.hpp
+//! \brief He4/C12/O16 reaction network: species data, REACLIB rates, the RHS and the
+//! Jacobian of the conserved rho*X[n] system (species only; the energy release is
+//! carried by the Helmholtz EOS through the binding energy in eps).
+
+#include <cmath>
+#include <string>
+#include <vector>
+
+#include "athena.hpp"
+#include "units/units.hpp"
+
+enum {
+ <inuc>(1)
+};
+
+<numspec>(0)
+
+
+// Per-species constants, as functions so they are usable in both host and device code
+// (nvcc does not allow namespace-scope arrays to be read inside device kernels).
+KOKKOS_INLINE_FUNCTION Real aion(int n) {
+  constexpr Real v[NSPECIES] = {
+    <aion>(2)  
+  };
+  return v[n];
+}
+
+
+KOKKOS_INLINE_FUNCTION Real aion_inv(int n) {
+  constexpr Real v[NSPECIES] = {
+    <aion_inv>(2)
+  };
+  return v[n];
+}
+
+
+// Atomic mass excess [MeV] (AME2020). The Helmholtz EOS reads aion, zion and dmass_ions
+// directly (eos/primitive_solver_hyd.hpp) and puts the binding energy into eps through
+// these same values.
+KOKKOS_INLINE_FUNCTION Real dmass_ions(int n) {
+  constexpr Real v[NSPECIES] = {
+    <dm>(2)
+  };
+  return v[n];
+}
+
+
+KOKKOS_INLINE_FUNCTION Real zion(int n) {
+  constexpr Real v[NSPECIES] = {
+    <zion>(2)
+  };
+  return v[n];
+}
+
+
+static const std::vector<std::string> spec_names = {
+  <spec_names>(1)
+};
+
+
+KOKKOS_INLINE_FUNCTION Real mion(int n) {
+  constexpr Real v[NSPECIES] = {
+    <mion>(2)
+  };
+  return v[n];
+}
+
+
+struct tf_t {
+  Real T9;
+  Real T9i;
+  Real T943i;
+  Real T923i;
+  Real T913i;
+  Real T913;
+  Real T923;
+  Real T953;
+  Real lnT9;
+};
+
+
+KOKKOS_INLINE_FUNCTION
+tf_t evaluate_tfactors(const Real temp)
+{
+  tf_t tf;
+  tf.T9 = temp / 1.e9;
+  tf.T9i = 1.0 / tf.T9;
+  tf.T913 = std::cbrt(tf.T9);
+  tf.T913i = 1.0 / tf.T913;
+  tf.T923i = tf.T913i * tf.T913i;
+  tf.T943i = tf.T9i * tf.T913i;
+  tf.T923 = tf.T913 * tf.T913;
+  tf.T953 = tf.T9 * tf.T923;
+  tf.lnT9 = std::log(tf.T9);
+  return tf;
+}
+
+
+<reaclib_rate_functions>(0)
+
+
+KOKKOS_INLINE_FUNCTION
+void rhs_nuc(const Real &rho, const Real &temp, const Real X[], Real ydot_nuc[], Real ydot_nuc_dt[]) {
+
+  tf_t tfactors = evaluate_tfactors(temp);
+
+  <rate_declarations>(1)
+
+  <rate_calls>(1)
+
+  Real Y[NSPECIES];
+  // Molar abundances from the mass fractions: Y[n] = X[n]/A[n].
+  for (int n=0; n<NSPECIES; n++) {
+    Y[n] = X[n] * aion_inv(n);
+  }
+  <ye>(1)
+
+  <ydot>(1)
+
+  <ydot_dt>(1)
+}
+
+
+KOKKOS_INLINE_FUNCTION
+Real ener_rate(const Real X[], const Real dedX[], const Real ydot_nuc[]) {
+  // Specific heating rate [erg/g/s] at fixed (rho, eps): cv dT/dt = -Sum_n dedX[n] dX_n/dt
+  // with dedX = (d eps/dX_n) at fixed (rho, T) from the EOS (binding, ion, electron and
+  // Coulomb terms). The k-independent constant in dedX drops out since Sum dX_n/dt = 0.
+  Real enuc = 0.0;
+  for (int n=0; n<NSPECIES; n++) {
+    enuc -= dedX[n] * aion(n) * ydot_nuc[n];
+  }
+  return enuc;
+}
+
+
+KOKKOS_INLINE_FUNCTION
+Real heating_timescale(const Real &rho, const Real &temp, const Real X[],
+                       const Real dedX[], const Real &cv) {
+  // Nuclear heating timescale cv*T/|enuc| [s]: the time for the burning to raise T by
+  // about T. enuc is the specific rate [erg/g/s] and cv the specific heat [erg/g/K].
+  // Without burning (enuc = 0) it returns the largest Real, so a min over cells
+  // ignores the cell.
+  Real ydot_nuc[NSPECIES];
+  Real ydot_nuc_dt[NSPECIES];
+  rhs_nuc(rho, temp, X, ydot_nuc, ydot_nuc_dt);
+  Real abs_enuc = Kokkos::fabs(ener_rate(X, dedX, ydot_nuc));
+  return (abs_enuc > 0.0) ? cv*temp/abs_enuc : Kokkos::Experimental::finite_max_v<Real>;
+}
+
+
+
+KOKKOS_INLINE_FUNCTION
+void ActualRHS(Real rho, Real temp, Real X[], const Real dedX[], Real F[],
+               Real &enuc_dot) {
+
+  Real ydot_nuc[NSPECIES];
+  Real ydot_nuc_dt[NSPECIES];
+  rhs_nuc(rho, temp, X, ydot_nuc, ydot_nuc_dt);
+
+  // Nuclear heating rate per unit volume: enuc [erg/g/s] -> rho*enuc [erg/cm^3/s].
+  // Diagnostic only, not part of the Newton system: with the Helmholtz EOS, eps includes
+  // the binding energy, so burning conserves rho*eps and the release shows up as a
+  // higher T at fixed eps.
+  enuc_dot = rho * ener_rate(X, dedX, ydot_nuc);
+
+  // UX = rho*X[n] is per unit volume
+  for (int n=0; n<NSPECIES; n++) {
+    F[n] = rho* aion(n) * ydot_nuc[n];
+  }
+
+  return;
+}
+
+KOKKOS_INLINE_FUNCTION
+void PopulateJac(Real rho, Real temp, Real X[], Real cv, Real ex[], Real J[][NSPECIES]) {
+
+  tf_t tfactors = evaluate_tfactors(temp);
+
+  <rate_declarations>(1)
+
+  <rate_calls>(1)
+
+  Real ydot_nuc[NSPECIES];
+  Real ydot_nuc_dt[NSPECIES];
+  Real scratch;
+
+  Real Y[NSPECIES];
+
+  for (int n=0; n<NSPECIES; n++) {
+    Y[n] = X[n] * aion_inv(n);
+  }
+  <ye>(1)
+
+  rhs_nuc(rho, temp, X, ydot_nuc, ydot_nuc_dt);
+
+  <jacnuc>(1)
+
+  //Add the weights:
+  for(int m=0; m<NSPECIES; m++) {
+    for(int n=0; n<NSPECIES; n++) {
+      J[m][n] *= aion(m) * aion_inv(n);
+    }
+  }
+
+  //Add the EOS correction: at fixed eps, dT/dX_n = -ex[n]/cv, so the rates' temperature
+  //dependence enters every column through dXdot_m/dT = aion(m)*ydot_nuc_dt[m]
+  for(int m=0; m<NSPECIES; m++) {
+    for(int n=0; n<NSPECIES; n++) {
+      J[m][n] -= aion(m)*ydot_nuc_dt[m]*ex[n] / cv;
+    }
+  }
+}
+
+#endif  // NUCLEAR_NETWORK_NETWORK_HPP_
