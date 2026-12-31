@@ -38,6 +38,7 @@ networks.
 
 from . import common_networks
 from .amrexastro_cxx_network import AmrexAstroCxxNetwork
+from .athena_cxx_network import AthenaKNetwork
 from .base_cxx_network import BaseCxxNetwork
 from .fortran_network import FortranNetwork
 from .helper import network_helper

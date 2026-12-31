@@ -31,6 +31,9 @@ class SympyRates:
         self.symbol_ludict['__dens__'] = self.name_density
         self.symbol_ludict['__y_e__'] = self.name_electron_fraction
 
+        # the corresponding lookup dictionary with the AthenaK names
+        self.athena_symbol_ludict = {'__dens__': 'rho', '__y_e__': 'ye'}
+
         self.float_explicit_num_digits = 17
 
     def ydot_term_symbol(self, rate, y_i):
@@ -96,6 +99,7 @@ class SympyRates:
             sym_final = f'{self.name_y}({r.cindex()})'
             sym_temp = f'Y__j{r}__'
             self.symbol_ludict[sym_temp] = sym_final
+            self.athena_symbol_ludict[sym_temp] = f'{self.name_y}[i{r.short_spec_name}]'
             Y_sym = Y_sym * sympy.symbols(sym_temp)**c
 
         # density dependence
@@ -114,6 +118,7 @@ class SympyRates:
         sym_final = self.name_rate_data + f'(k_{rate.fname})'
         sym_temp = f'NRD__k_{rate.fname}__'
         self.symbol_ludict[sym_temp] = sym_final
+        self.athena_symbol_ludict[sym_temp] = f'k_{rate.fname}'
         screened_rate_sym = sympy.symbols(sym_temp)
 
         srate_sym = prefactor_sym * dens_sym * y_e_sym * Y_sym * screened_rate_sym
@@ -193,3 +198,29 @@ class SympyRates:
             s = s.replace(old_num, f"{old_num}{const_spec}")
 
         return s
+
+    def cxxify_athena(self, s, *, temp_deriv=False):
+        """Given string s, generated from a SymPy expression, replace
+        the placeholder symbols with the names used in AthenaK, as
+        maintained in the `athena_symbol_ludict` dictionary.
+
+        Parameters
+        ----------
+        s : str
+            the input string
+        temp_deriv : bool
+            do we replace each rate with its temperature derivative?
+            Since the ydot terms are linear in the rates, this gives
+            the temperature derivative of the term at constant density
+            and composition.
+
+        Returns
+        -------
+        str
+
+        """
+        for k, v in self.athena_symbol_ludict.items():
+            if temp_deriv and k.startswith('NRD__'):
+                v = f'{v}_dt'
+            s = s.replace(k, v)
+        return s.replace('std::pow(', 'Kokkos::pow(')
